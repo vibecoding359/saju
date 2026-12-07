@@ -57,6 +57,10 @@
 
     <!-- ── HERO ─────────────────────────────────────────────────────── -->
     <section class="hero">
+      <div class="notice-bar" id="paid-banner" hidden role="status">
+        <span id="paid-banner-text" data-i18n="pay.confirmed"></span>
+        <button type="button" class="notice-x" id="paid-banner-x" aria-label="Close">×</button>
+      </div>
       <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow"></span></p>
       <h1 id="hero-title" data-i18n="hero.soloTitle"></h1>
       <p class="lede" id="hero-lede" data-i18n="hero.soloLede"></p>
@@ -720,13 +724,8 @@
       <li><span>2</span><span data-i18n="modal.step2"></span></li>
       <li><span>3</span><span data-i18n="modal.step3"></span></li>
     </ol>
-    <a class="btn btn-primary" id="checkout-link" href="#" target="_blank" rel="noopener noreferrer"></a>
-    <div class="code-row">
-      <label for="code-input" class="sr-only" data-i18n="modal.code"></label>
-      <input id="code-input" type="text" placeholder="Access code" data-i18n-ph="modal.code" autocomplete="off" spellcheck="false" maxlength="40" autocapitalize="characters">
-      <button class="btn btn-ghost" id="code-submit" type="button" data-i18n="modal.unlock"></button>
-    </div>
-    <p class="code-error" id="code-error" role="alert" hidden data-i18n="modal.error"></p>
+    <a class="btn btn-primary" id="checkout-link" href="#" rel="noopener noreferrer"></a>
+    <p class="code-error" id="unlock-note" role="alert" hidden></p>
     <p class="hint center" data-i18n="modal.hint"></p>
   </div>
 </div>

@@ -1233,6 +1233,22 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
 .code-row input:focus { outline: none; border-color: var(--coral); box-shadow: 0 0 0 4px rgba(233, 122, 94, .13); }
 .code-row .btn { width: auto; flex: none; min-height: 48px; height: 48px; }
 .code-error { margin: 8px 0 0; font-size: 11.5px; color: var(--coral-deep); }
+
+/* A payment came back from the checkout but this tab lost the chart. */
+.notice-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 14px; padding: 10px 12px;
+  border: 1px solid rgba(233, 122, 94, .35); border-radius: 12px;
+  background: rgba(233, 122, 94, .08);
+  font-size: 12.5px; line-height: 1.55; color: var(--ink-2);
+}
+.notice-bar[hidden] { display: none; }
+.notice-x {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-2);
+  font-size: 16px; line-height: 1; cursor: pointer;
+}
+.notice-x:hover { background: rgba(0, 0, 0, .06); }
 .hint.center { text-align: center; margin-top: 10px; }
 
 /* ── Tablet ───────────────────────────────────────────────────────────── */

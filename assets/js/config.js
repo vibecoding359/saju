@@ -7,8 +7,9 @@
  *
  * There is deliberately NO access code and NO hash in this file. The paid
  * report is built on the server and released by netlify/functions/unlock.js
- * only after the buyer's code (or Creem / Polar licence key) is verified
- * against an environment variable that lives in Netlify, not in the bundle.
+ * only after the buyer's Dodo Payments licence key (or a Creem / Polar key)
+ * is verified. The API key and the signing secret live in Netlify's
+ * environment variables (and in the git-ignored .env locally), never here.
  * See LAUNCH_GUIDE.md §3-3 and §3-5 for the exact settings.
  *
  * What a visitor can see here: product names, prices and checkout links. All
@@ -28,21 +29,30 @@
     priceLabel: '$1.99',
     productName: 'The 2027 Fire Goat Report',
 
-    // Paste your checkout link here. One line. Works with Polar, Creem,
-    // Gumroad, Paddle, or any hosted payment page. Must be https:// — any
-    // other scheme is refused before it reaches the button.
-    // Leave it empty to keep the site in review mode.
-    checkoutUrl: '',
+    // Dodo Payments static payment link. Must be https:// — any other scheme
+    // is refused before it reaches the button. The link below is the TEST-MODE
+    // product (test.checkout.dodopayments.com); swap in the live product id
+    // once live payments are enabled (LAUNCH_GUIDE.md §Dodo lists both).
+    // redirect_url brings the buyer back here, and the payment id in that
+    // return is what opens the report — no code to type.
+    // Leave a link empty to keep that product in review mode.
+    checkoutUrl:
+      'https://test.checkout.dodopayments.com/buy/pdt_0NtbCOPzeduZGWRDczGJ8?quantity=1&showDiscounts=false' +
+      '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Product 2: lifetime love ───────────────────────────────────────────
     lifetimeLovePriceLabel: '$1.99',
     lifetimeLoveProductName: 'The Lifetime Love Report',
-    lifetimeLoveCheckoutUrl: '',
+    lifetimeLoveCheckoutUrl:
+      'https://test.checkout.dodopayments.com/buy/pdt_0NtbCXbMXeArgVeUISDAq?quantity=1&showDiscounts=false' +
+      '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Product 3: compatibility ───────────────────────────────────────────
     compatPriceLabel: '$2.99',
     compatProductName: 'The Love & Chemistry Saju Report',
-    compatCheckoutUrl: '',
+    compatCheckoutUrl:
+      'https://test.checkout.dodopayments.com/buy/pdt_0NtbChdiyvJYX3Hq5b0wB?quantity=1&showDiscounts=false' +
+      '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Copy ───────────────────────────────────────────────────────────────
     freeCta: 'Read my chart — free',

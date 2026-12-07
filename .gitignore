@@ -1,3 +1,11 @@
+# ── Secrets — NEVER commit, never zip ─────────────────────────────────────
+# The real Dodo API key, the receipt-token secret and any other credential
+# live only in .env on the owner's machine and in Netlify's environment
+# variables. .env.example (names + placeholders only) is the shareable file.
+.env
+.env.*
+!.env.example
+
 # Local development only — never published
 tests/
 screenshots/

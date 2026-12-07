@@ -144,22 +144,40 @@ python3 tests/screenshots.py
 환경변수는 Netlify에 넣습니다(없으면 503으로 닫힘 — fail-closed):
 
 ```bash
-python3 tests/make_unlock_env.py            # 코드 3개 + SHA-256 해시 + 토큰 시크릿 출력
-npx netlify env:set UNLOCK_HASH_SOLO <hash>
+npx netlify env:set DODO_API_KEY dodo_live_...      # 서버에서만. 브라우저·Git·zip에 절대 넣지 않음
+npx netlify env:set DODO_PRODUCT_SOLO pdt_...       # 라이브 상품 ID (…_LOVE, …_COMPAT)
+npx netlify env:set DODO_TEST_PRODUCT_SOLO pdt_...  # 테스트 상품 ID (…_LOVE, …_COMPAT)
 npx netlify env:set UNLOCK_TOKEN_SECRET <random 32+ bytes>
-npx netlify env:set DODO_API_MODE live      # Dodo 라이선스 키를 쓸 때
 ```
 
-결제는 **Dodo Payments** 라이선스 키를 권장합니다(구매자별 키 · 활성화 1회 · 만료 없음).
-같은 브라우저에서 다시 열 때는 새 활성화가 아니라 `validate`를 호출하므로 횟수가 중복 차감되지 않습니다.
+키의 접두사가 환경을 정합니다: `dodo_test_…`는 `test.dodopayments.com`, `dodo_live_…`는
+`live.dodopayments.com`에서 결제를 확인합니다. 테스트 키로 라이브 결제를 확인할 수 없고,
+그 반대도 마찬가지입니다.
+
+### 결제 후 자동 열림 (코드 입력 없음)
+
+1. 구매자가 **Pay**를 누르면 이 탭이 Dodo 체크아웃으로 넘어갑니다. 그 전에 계산된 사주
+   (기둥·오행·파생값)만 `sessionStorage`에 남고, 생년월일·시간은 남지 않습니다.
+2. 결제가 끝나면 Dodo가 `?payment_id=pay_…&status=succeeded`를 붙여 이 페이지로 돌려보냅니다.
+3. 페이지가 그 payment id를 `/.netlify/functions/unlock`에 보내고, 함수는 **서버 키로 Dodo에서
+   결제를 다시 조회**해 `status === 'succeeded'`와 상품 ID가 맞는지 확인한 뒤에만 유료 챕터와
+   30일 서명 영수증을 돌려줍니다. 주소창의 `payment_id`는 즉시 지워집니다.
+4. 다른 기기에서 돌아왔거나 탭 저장이 지워졌다면, 같은 payment id를 24시간 보관해 두고
+   생년월일을 한 번 입력하면 자동으로 열립니다(코드는 여전히 없음).
+
+라이선스 키 입력란은 없앴지만, 서버 함수는 Dodo·Creem·Polar 라이선스 키와 수동 접근 코드를
+폴백으로 계속 받습니다(지원·선물용).
 
 `KSAJU_CONFIG`는 deep freeze + 읽기 전용 전역이라 콘솔에서 `checkoutUrl`을 바꿔도 먹히지 않습니다.
-데모/미리보기 버튼은 없습니다 — 유료 본문은 서버가 코드를 확인해야만 내려갑니다.
+데모/미리보기 버튼은 없습니다 — 유료 본문은 서버가 결제를 확인해야만 내려갑니다.
 
 ## 개인정보 — 저장 0건, 전송 0건
 
 - 생년월일·시간·성별은 **자바스크립트 메모리에서만** 계산됩니다. 서버 전송은 물론
-  `localStorage`, `sessionStorage`, 쿠키, URL 쿼리스트링 어디에도 저장하지 않습니다.
+  `localStorage`, 쿠키, URL 쿼리스트링 어디에도 저장하지 않습니다.
+- 유일한 예외는 **결제 직전 이 탭의 `sessionStorage`** 입니다. 체크아웃으로 나갔다 돌아오는 동안
+  리포트를 다시 그리려고 계산된 사주(기둥·오행·파생값)만 담고, 생년월일·시간은 담지 않습니다.
+  결제 확인이 끝나면 그 항목도 지웁니다.
 - 새로고침·탭 종료 시 입력값과 차트는 즉시 사라집니다. 폼에는 `autocomplete="off"`가 걸려 있고,
   뒤로가기 캐시에서 복원될 때도 입력값을 지웁니다.
 - 유료로 열 때만 계산된 사주(네 기둥·오행 개수·태어난 해)를 `/.netlify/functions/unlock`으로 보냅니다.

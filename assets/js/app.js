@@ -44,6 +44,18 @@
       compat: 'ksaju.licence.compat.v1',
     },
     instance: 'ksaju.instance',
+    // A checkout in progress (sessionStorage, this tab only): the calculated
+    // chart the gate needs — pillars and what is derived from them, never the
+    // birth date or time — plus the mode, so the report can open by itself
+    // when Dodo sends the buyer back.
+    pending: 'ksaju.pending.v1',
+    // A paid payment id kept for 24h when this tab lost the chart. It is not
+    // personal data; it is redeemed on the next submit instead of a code.
+    claim: {
+      solo: 'ksaju.claim.v1',
+      love: 'ksaju.claim.love.v1',
+      compat: 'ksaju.claim.compat.v1',
+    },
   };
 
   var state = {
@@ -356,8 +368,12 @@
     $('#solo-unlock-btn').addEventListener('click', function () { openUnlock('solo'); });
     $('#love-unlock-btn').addEventListener('click', function () { openUnlock('love'); });
     $('#compat-unlock-btn').addEventListener('click', function () { openUnlock('compat'); });
-    $('#code-submit').addEventListener('click', tryCode);
-    $('#code-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
+    // Paying starts the pending record; the checkout page then takes this tab
+    // and Dodo brings it back with ?payment_id=… (see resumeReturn).
+    var payLink = $('#checkout-link');
+    if (payLink) payLink.addEventListener('click', function () { savePending(state.unlockTarget); });
+    var bannerX = $('#paid-banner-x');
+    if (bannerX) bannerX.addEventListener('click', function () { banner(''); });
     // Every unlocked report (2027, lifetime love, compatibility) saves to PDF the
     // same way: the browser's own print dialog on the @media print stylesheet.
     $$('.print-btn').forEach(function (b) {
@@ -632,6 +648,7 @@
     renderSolo();
     show('solo-result');
     requestAnimationFrame(function () { $('#solo-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    maybeClaim('solo');
   }
 
   function renderSolo() {
@@ -642,12 +659,19 @@
     var arch = Reading.archetype(dm.stem, state.lang);
     var teaser = Reading.freeTeaser(chart, state.lang);
 
-    $('#result-date-label').textContent = fmtDate(inp.y, inp.m, inp.d);
-    var pillarsWord = inp.unknown ? (ko() ? '세 기둥' : 'Three pillars') : (ko() ? '네 기둥' : 'Four pillars');
-    var timeStr = inp.unknown ? (ko() ? '시각 모름' : 'birth time unknown') : pad2(inp.hour) + ':' + pad2(inp.minute);
     var animal = Zodiac.meta(chart.pillars.year.branch, state.lang).name;
-    $('#result-sub').textContent = pillarsWord + ' · ' + timeStr + ' · ' + offsetLabel(inp.offset) + ' · ' +
-      (ko() ? chart.sajuYear + '년 ' + animal + '해' : chart.sajuYear + ' ' + animal + ' year');
+    var yearAnimal = ko() ? chart.sajuYear + '년 ' + animal + '해' : chart.sajuYear + ' ' + animal + ' year';
+    var pillarsWord = inp.unknown ? (ko() ? '세 기둥' : 'Three pillars') : (ko() ? '네 기둥' : 'Four pillars');
+    // A report reopened from a checkout return has no birth date to show: the
+    // page kept the pillars, not the date, so the header says what it has.
+    if (inp.y) {
+      $('#result-date-label').textContent = fmtDate(inp.y, inp.m, inp.d);
+      var timeStr = inp.unknown ? (ko() ? '시각 모름' : 'birth time unknown') : pad2(inp.hour) + ':' + pad2(inp.minute);
+      $('#result-sub').textContent = pillarsWord + ' · ' + timeStr + ' · ' + offsetLabel(inp.offset) + ' · ' + yearAnimal;
+    } else {
+      $('#result-date-label').textContent = pillarsWord;
+      $('#result-sub').textContent = yearAnimal;
+    }
 
     // The animal's body wears the day master's element colour (wood green,
     // fire red, earth yellow, metal light grey, water blue).
@@ -784,16 +808,17 @@
   function renderCalcNote(chart, inp) {
     var term = chart.term;
     var solar = inp.solar || 0;
+    var when = inp.y ? fmtTermTime(term.jd, inp.offset) : '';
     if (ko()) {
       $('#calc-note').textContent = '해와 달의 기둥은 절기에서 바뀝니다. 이 사주는 ' + chart.pillars.month.hanja +
-        '월에 있고, 그 달은 ' + term.ko + '(' + term.name + ') ' + fmtTermTime(term.jd, inp.offset) +
-        '에 시작됐습니다. ' + (solar === -30
+        '월에 있고, 그 달은 ' + term.ko + '(' + term.name + ') ' + (when ? when + '에 시작됐습니다. ' : '절기에서 시작됩니다. ') +
+        (solar === -30
           ? '한국은 진태양시 −30분을 적용해 시지를 정합니다. 그래서 시 경계와 날의 경계가 30분 늦습니다(오시 11:30–13:29, 일주 경계 23:30). '
           : '') +
         '날의 기둥은 23시(조자시)에 바뀌어 23:00–23:59 출생은 다음 날 기둥을 씁니다. 절기는 태양의 겉보기 황경으로 계산합니다.';
     } else {
       $('#calc-note').textContent = 'Year and month pillars turn on solar terms: this chart sits in the ' + chart.pillars.month.hanja +
-        ' month, which began at ' + term.name + ' (' + term.ko + ') on ' + fmtTermTime(term.jd, inp.offset) +
+        ' month, which ' + (when ? 'began at ' + term.name + ' (' + term.ko + ') on ' + when : 'runs inside ' + term.name + ' (' + term.ko + ')') +
         '. ' + (solar === -30
           ? 'Korea is read on true solar time (−30 min), so hour windows and the day boundary fall 30 minutes later than the clock (午時 11:30–13:29, day turn at 23:30). '
           : '') +
@@ -976,6 +1001,7 @@
     renderLove();
     show('love-result');
     requestAnimationFrame(function () { $('#love-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    maybeClaim('love');
   }
 
   function renderLove() {
@@ -987,11 +1013,13 @@
     var teaser = L.teaser;
     var dw = data.daewoon;
 
-    $('#love-sub').textContent = fmtDate(inp.y, inp.m, inp.d) + ' · ' +
-      (L.gender === 'female' ? t('form.female') : t('form.male')) + ' · ' +
-      (ko() ? (chart.dayMaster.yinYang === 'Yang' ? '양 ' : '음 ') + elName(chart.dayMaster.element) : chart.dayMaster.english) + ' · ' +
-      (ko() ? '대운 ' + (dw.forward ? '순행' : '역행') + ' · ' + (dw.startAge === 0 ? '태어날 때부터' : dw.startAge + '세부터')
-        : (dw.forward ? 'forward' : 'backward') + ' cycles · ' + (dw.startAge === 0 ? 'from birth' : 'from age ' + dw.startAge));
+    var subParts = [];
+    if (inp.y) subParts.push(fmtDate(inp.y, inp.m, inp.d));
+    subParts.push(L.gender === 'female' ? t('form.female') : t('form.male'));
+    subParts.push(ko() ? (chart.dayMaster.yinYang === 'Yang' ? '양 ' : '음 ') + elName(chart.dayMaster.element) : chart.dayMaster.english);
+    subParts.push(ko() ? '대운 ' + (dw.forward ? '순행' : '역행') + ' · ' + (dw.startAge === 0 ? '태어날 때부터' : dw.startAge + '세부터')
+      : (dw.forward ? 'forward' : 'backward') + ' cycles · ' + (dw.startAge === 0 ? 'from birth' : 'from age ' + dw.startAge));
+    $('#love-sub').textContent = subParts.join(' · ');
 
     $('#love-zodiac').innerHTML = Zodiac.img(chart.pillars.day.branch, { lang: state.lang, element: chart.dayMaster.element });
     paintZodiacBadge($('#love-zodiac'), chart.dayMaster.element);
@@ -1064,6 +1092,7 @@
     renderCompat();
     show('compat-result');
     requestAnimationFrame(function () { $('#compat-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    maybeClaim('compat');
   }
 
   function renderCompat() {
@@ -1153,10 +1182,11 @@
       var keys = chart.pillars.hour ? ['year', 'month', 'day', 'hour'] : ['year', 'month', 'day'];
       var recap = keys.map(function (k) { return chart.pillars[k].hanja; }).join(' · ');
       var timeStr = inp.unknown ? (ko() ? '시각 모름' : 'birth time unknown') : pad2(inp.hour) + ':' + pad2(inp.minute);
+      var recapMeta = inp.y ? fmtDate(inp.y, inp.m, inp.d) + ' · ' + timeStr + ' · ' + offsetLabel(inp.offset) : '';
       html += '<div class="report-recap">' +
         '<span class="recap-label">' + t('result.recap') + '</span>' +
         '<span class="recap-pillars">' + recap + '</span>' +
-        '<span class="recap-meta">' + fmtDate(inp.y, inp.m, inp.d) + ' · ' + timeStr + ' · ' + offsetLabel(inp.offset) + '</span>' +
+        (recapMeta ? '<span class="recap-meta">' + recapMeta + '</span>' : '') +
         '</div>';
     }
     el.innerHTML = html;
@@ -1357,15 +1387,17 @@
   }
 
   function showGateError(code) {
-    var el = $('#code-error');
+    var el = $('#unlock-note');
     if (!el) return;
     if (code === 'license_expired') el.textContent = t('modal.expired');
-    else if (code === 'license_limit') el.textContent = t('modal.limit');
+    else if (code === 'payment_pending' || code === 'payment_unpaid') el.textContent = t('modal.paymentPending');
     else if (code === 'not_configured') el.textContent = t('modal.serverNotConfigured');
     else if (code === 'server' || code === 'report_failed' || code === 'too_large' ||
-             code === 'license_disabled' || code === 'license_wrong_product') el.textContent = t('modal.serverError');
+             code === 'license_disabled' || code === 'license_wrong_product' ||
+             code === 'license_limit' || code === 'payment_wrong_product') el.textContent = t('modal.serverError');
     else el.textContent = t('modal.error');
     el.hidden = false;
+    $('#unlock-modal').hidden = false;
   }
 
   function entryFor(target) {
@@ -1378,16 +1410,187 @@
     else if (target === 'compat') renderCompat();
   }
 
+  /* ── Checkout → return: the payment is the key ───────────────────────────
+   * There is no code box. The buyer pays on Dodo's hosted checkout, Dodo sends
+   * the tab back to this page with ?payment_id=…, and the page posts that id to
+   * the gate. The gate fetches the payment from Dodo with the server-side API
+   * key, requires status === 'succeeded' and the matching product, and only
+   * then returns the paid chapters plus a signed receipt.
+   *
+   * What survives the checkout hop is sessionStorage (same tab): the calculated
+   * chart — pillars and what is derived from them — never the birth date or
+   * time. See tests/privacy_check.py for the proof.
+   */
+  var PENDING_TTL_MS = 24 * 60 * 60 * 1000;
+
+  function sessionGet(key) { try { return sessionStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function sessionSet(key, value) {
+    try { if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key); } catch (e) {}
+  }
+  function sessionJson(key) {
+    try { var raw = sessionStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+
+  /** A chart for sessionStorage: same pillars, no birth date and no birth time. */
+  function storedChart(chart) {
+    var copy = null;
+    try { copy = JSON.parse(JSON.stringify(chart)); } catch (e) { copy = null; }
+    if (copy && copy.input) copy.input = { year: copy.input.year, timeKnown: !!copy.input.timeKnown };
+    return copy;
+  }
+
+  // y = 0 means "not re-entered": the header then shows the pillars only.
+  function restoredInput(unknown) {
+    return { y: 0, m: 0, d: 0, hour: 0, minute: 0, unknown: !!unknown, offset: null, solar: 0 };
+  }
+
+  function savePending(target) {
+    var p = { target: target, ts: Date.now(), lang: state.lang };
+    if (target === 'love' && state.love) {
+      p.chart = storedChart(state.love.chart);
+      p.data = state.love.data;
+      p.gender = state.love.gender;
+      p.unknown = state.love.input.unknown;
+    } else if (target === 'compat' && state.compat) {
+      p.chart = storedChart(state.compat.a.chart);
+      p.chartB = storedChart(state.compat.b.chart);
+      p.facts = state.compat.facts;
+      p.unknown = state.compat.a.input.unknown;
+      p.unknownB = state.compat.b.input.unknown;
+    } else if (state.solo) {
+      p.target = 'solo';
+      p.chart = storedChart(state.solo.chart);
+      p.unknown = state.solo.input.unknown;
+    }
+    sessionSet(STORE.pending, p.chart ? JSON.stringify(p) : '');
+  }
+
+  function restorePending(p) {
+    if (p.target === 'love' && p.chart && p.data) {
+      state.love = {
+        chart: p.chart, data: p.data, teaser: null,
+        input: restoredInput(p.unknown),
+        gender: p.gender === 'male' ? 'male' : 'female',
+        unlocked: false,
+      };
+      state.reports.love = null;
+      setMode('lifetime');
+      renderLove();
+      show('love-result');
+      return 'love';
+    }
+    if (p.target === 'compat' && p.chart && p.chartB && p.facts) {
+      state.compat = {
+        facts: p.facts, teaser: null,
+        a: { chart: p.chart, input: restoredInput(p.unknown), gender: 'unspecified' },
+        b: { chart: p.chartB, input: restoredInput(p.unknownB), gender: 'unspecified' },
+        unlocked: false,
+      };
+      state.reports.compat = null;
+      setMode('compat');
+      renderCompat();
+      show('compat-result');
+      return 'compat';
+    }
+    if (p.chart) {
+      state.solo = { chart: p.chart, input: restoredInput(p.unknown), gender: 'unspecified', unlocked: false };
+      state.reports.solo = null;
+      setMode('solo');
+      renderSolo();
+      show('solo-result');
+      return 'solo';
+    }
+    return '';
+  }
+
+  function claimReport(target, paymentId) {
+    return requestReport(target, { paymentId: paymentId, instance: instanceName() }).then(function (out) {
+      var data = (out && out.data) || {};
+      if (out.status === 200 && data.ok && data.sections) {
+        if (data.token) setGateToken(target, data.token);
+        state.reports[target] = data;
+        unlock(target);
+        sessionSet(STORE.claim[target], '');
+        return true;
+      }
+      if (out.status === 403) {
+        // Not (yet) a succeeded purchase of this product.
+        sessionSet(STORE.claim[target], '');
+        showGateError(data.error || 'server');
+      }
+      return false;
+    }).catch(function () { return false; });
+  }
+
+  /** A paid payment kept from an earlier return: redeem it on the next submit. */
+  function maybeClaim(target) {
+    var claim = sessionJson(STORE.claim[target]);
+    if (!claim || !claim.paymentId) return;
+    if (Date.now() - (claim.ts || 0) > PENDING_TTL_MS) { sessionSet(STORE.claim[target], ''); return; }
+    claimReport(target, claim.paymentId);
+  }
+
+  function banner(text) {
+    var el = $('#paid-banner');
+    if (!el) return;
+    if (text) { var span = $('#paid-banner-text'); if (span) span.textContent = text; el.hidden = false; }
+    else el.hidden = true;
+  }
+
+  /** ?payment_id=… after the checkout: verify it and open the paid report. */
+  function resumeReturn() {
+    var params = null;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    var paymentId = String(params.get('payment_id') || params.get('dodo_payment_id') || '').replace(/[^A-Za-z0-9_\-]/g, '');
+    if (!paymentId) return;
+    var status = String(params.get('status') || '').toLowerCase();
+
+    var pending = sessionJson(STORE.pending);
+    var pendingFresh = !!(pending && pending.chart && (Date.now() - (pending.ts || 0)) < PENDING_TTL_MS);
+
+    // Keep the payment parameters out of the address bar: a refresh must not
+    // replay the id, and a URL is not the place for a payment handle.
+    try {
+      var clean = new URL(window.location.href);
+      ['payment_id', 'dodo_payment_id', 'status', 'email', 'license_key', 'mode'].forEach(function (k) {
+        clean.searchParams.delete(k);
+      });
+      window.history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+    } catch (e) {}
+
+    if (status && status !== 'succeeded' && status !== 'success') {
+      banner(t('pay.pending'));
+      return;
+    }
+    if (pendingFresh) {
+      var restored = restorePending(pending);
+      sessionSet(STORE.pending, '');
+      if (restored) { claimReport(restored, paymentId); return; }
+    }
+    // No chart in this tab (another device, or storage cleared): keep the paid
+    // id for 24h. Which report it bought is decided by the gate from the
+    // payment's own product, so the id waits on all three modes and the next
+    // submit that matches opens the report — still no code to type.
+    ['solo', 'love', 'compat'].forEach(function (m) {
+      sessionSet(STORE.claim[m], JSON.stringify({ paymentId: paymentId, ts: Date.now() }));
+    });
+    banner(t('pay.confirmed'));
+  }
+
   function openUnlock(target) {
     state.unlockTarget = target;
     var info = productInfo(target);
     $('#unlock-title').textContent = info.name;
     $$('#unlock-modal [data-price]').forEach(function (n) { n.textContent = info.price; });
     var link = $('#checkout-link');
+    var note = $('#unlock-note');
+    if (note) { note.hidden = true; note.textContent = ''; }
     if (info.url && isSafeHttpUrl(info.url)) {
       link.href = info.url;
       link.textContent = t('modal.checkout') + ' — ' + info.price;
-      link.setAttribute('target', '_blank');
+      // Same tab on purpose: sessionStorage lives with the tab, so the chart
+      // survives the checkout hop and the report opens by itself on return.
+      link.removeAttribute('target');
       link.setAttribute('rel', 'noopener noreferrer');
       link.classList.remove('disabled');
       link.removeAttribute('aria-disabled');
@@ -1398,47 +1601,7 @@
       link.setAttribute('aria-disabled', 'true');
       link.style.opacity = '.5';
     }
-    var err = $('#code-error');
-    if (err) { err.hidden = true; err.textContent = t('modal.error'); }
-    $('#code-input').value = '';
     $('#unlock-modal').hidden = false;
-    setTimeout(function () { $('#code-input').focus(); }, 120);
-  }
-
-  function tryCode() {
-    var input = $('#code-input');
-    var val = (input.value || '').trim().toUpperCase();
-    var target = state.unlockTarget;
-    if (!val) { $('#code-error').hidden = false; input.focus(); return; }
-    if (state.busy) return;
-    state.busy = true;
-    var btn = $('#code-submit');
-    var label = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = t('modal.checking'); }
-    $('#code-error').hidden = true;
-
-    var extra = { code: val, instance: instanceName() };
-    var lid = licenceId(target);
-    if (lid) extra.instanceId = lid;
-
-    requestReport(target, extra).then(function (out) {
-      var data = out.data || {};
-      if (out.status === 200 && data.ok && data.sections) {
-        if (data.token) setGateToken(target, data.token);
-        if (data.licenceInstanceId) setLicenceId(target, data.licenceInstanceId);
-        state.reports[target] = data;
-        if (state.unlockTarget === target) unlock(target);
-      } else {
-        showGateError(data.error || 'server');
-        input.focus();
-      }
-    }).catch(function () {
-      showGateError('server');
-      input.focus();
-    }).then(function () {
-      state.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = label || t('modal.unlock'); }
-    });
   }
 
   // Only ever reached after the server accepted the code (or a receipt).
@@ -1647,6 +1810,8 @@
     I18n.apply(state.lang);
     setMode(query.tab || 'solo');
     clearBirthInputs();
+    // Back from Dodo's checkout? Verify the payment and open the report.
+    resumeReturn();
 
     window.addEventListener('pageshow', function (e) {
       if (e.persisted) {
