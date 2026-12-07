@@ -1,5 +1,7 @@
 # Four Pillars — K-Saju web app
 
+**라이브: https://saju4pillars.netlify.app** (Netlify 정적 배포)
+
 영어권·한국어 사용자를 위한 한국 사주(四柱) 웹앱입니다. 빌드 도구도, 서버도, 데이터베이스도 없습니다.
 `index.html`과 `assets/`만 정적 호스팅에 올리면 바로 동작합니다. 모바일 우선으로 설계했고,
 데스크톱에서는 가운데 정렬된 앱 카드로 보입니다. `EN | 한국어` 버튼 한 번으로 전체 UI와 풀이가 전환됩니다.
@@ -110,7 +112,7 @@ python3 tests/screenshots.py
 
 | 값 | 설명 |
 |---|---|
-| `siteUrl` | 실제 도메인. 공유 카드 하단·OG 태그에 쓰입니다. |
+| `siteUrl` | 실제 도메인. 현재 `https://saju4pillars.netlify.app`. 공유 카드 하단·OG 태그에 쓰입니다. |
 | `checkoutUrl` / `unlockCodeHash` | 2027 신년운세($1.99) 결제 URL·접근 코드 해시 |
 | `lifetimeLoveCheckoutUrl` / `lifetimeLoveUnlockHash` | 평생 연애운($1.99) 결제 URL·해시 |
 | `compatCheckoutUrl` / `compatUnlockHash` | 두 사람 궁합($2.99) 결제 URL·해시 |

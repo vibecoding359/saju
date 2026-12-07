@@ -1,9 +1,13 @@
 /*!
  * config.js — the only file you need to edit before launch.
  *
- * The object is deep-frozen and defined as a read-only property: every property
- * refuses writes and the global itself cannot be replaced. Set real prices and
- * fill in the checkout links here.
+ * The object is deep-frozen and defined as a read-only property, so a visitor
+ * cannot flip a switch from the browser console: every property refuses writes
+ * and the global itself cannot be replaced. This is a speed bump, not
+ * a lock: the page itself runs in the visitor's browser, so anyone who edits the
+ * delivered JavaScript can skip any client-side check. Set real prices, keep the
+ * paid text out of the public bundle, and see docs/cloudflare-gate-example.js
+ * for checking a Polar licence on the server before sending the report.
  */
 (function () {
   'use strict';
@@ -12,8 +16,8 @@
     // ── Brand ──────────────────────────────────────────────────────────────
     siteName: 'Four Pillars',
     siteTagline: 'Korean Saju for the year ahead',
-    siteUrl: 'https://fourpillars.example',      // ← your domain, once you have one
-    supportEmail: 'hello@fourpillars.example',   // ← your support address
+    siteUrl: 'https://saju4pillars.netlify.app', // ← live domain (share card footer), change only if the domain moves
+    supportEmail: 'hello@saju4pillars.netlify.app', // ← TODO: netlify.app does not receive mail; point this at a real inbox before the page shows it (it is not rendered anywhere yet)
 
     // ── Product 1: the 2027 report ─────────────────────────────────────────
     priceLabel: '$1.99',
@@ -21,11 +25,10 @@
 
     // Paste your checkout link here. One line. Works with Polar, Creem,
     // Gumroad, Paddle, or any hosted payment page.
-    // Leave it empty until the checkout page is live.
+    // Leave it empty to keep the site in review mode.
     checkoutUrl: '',
 
-    // Access code the buyer receives after payment (case-insensitive, upper case
-    // when you generate the hash).
+    // Access code the buyer receives after payment (see LAUNCH_GUIDE.md §3-3).
     // Buyers type it on the unlock screen; the comparison hash below is all
     // this file carries. Generate a new line with:
     //   python3 -c "import hashlib;print(hashlib.sha256(b'YOUR-CODE'.encode()).hexdigest())"

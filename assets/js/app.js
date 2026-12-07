@@ -1200,10 +1200,13 @@
   }
 
   /* ── Access codes ───────────────────────────────────────────────────────
-   * config.js ships only a SHA-256 digest of each code, so the page source
-   * never carries the code itself. The buyer's typed code is normalised
-   * (trimmed, upper-cased), hashed and compared. To deliver the paid text from
-   * the server, verify the code in a server-side function instead.
+   * config.js ships only a SHA-256 digest of each code, so viewing the page
+   * source never hands someone the code that unlocks the report. The buyer's
+   * typed code is normalised (trimmed, upper-cased), hashed and compared.
+   * A digest cannot be turned back into the code, but this check still runs in
+   * the visitor's browser: anyone who edits the page itself can skip it. The
+   * real gate is server-side delivery of the paid text (see
+   * docs/cloudflare-gate-example.js).
    */
   function hex32(bytes) { return ('00000000' + (bytes >>> 0).toString(16)).slice(-8); }
 

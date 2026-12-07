@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 # The paid report is rendered in the browser; there is nothing to crawl behind the checkout.
+
+Sitemap: https://saju4pillars.netlify.app/sitemap.xml

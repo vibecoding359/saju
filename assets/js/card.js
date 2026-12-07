@@ -28,7 +28,7 @@
     return font(size, weight || 500, '"Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif');
   }
   function siteHost() {
-    var u = (window.KSAJU_CONFIG && window.KSAJU_CONFIG.siteUrl) || 'fourpillars.example';
+    var u = (window.KSAJU_CONFIG && window.KSAJU_CONFIG.siteUrl) || 'saju4pillars.netlify.app';
     return u.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
   function ensureFonts() {
