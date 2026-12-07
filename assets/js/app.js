@@ -400,6 +400,7 @@
     $('#disclaimer').textContent = t('disclaimer');
     $('#love-disclaimer').textContent = t('disclaimer');
     $('#compat-disclaimer').textContent = t('disclaimer');
+    renderZodiacStrip();
   }
 
   function bindUnknown(checkSel, timeSel, hintSel) {
@@ -1588,6 +1589,16 @@
       title: title,
       text: ko() ? '사주로 읽은 나의 카드.' : 'My Korean saju card.',
     }).catch(function () {});
+  }
+
+  /* ── Decorative strip ───────────────────────────────────────────────── */
+
+  function renderZodiacStrip() {
+    var host = $('#zodiac-strip');
+    if (!host) return;
+    var html = '';
+    for (var i = 0; i < 12; i++) html += '<span>' + Zodiac.img(i, { label: false, cls: 'strip' }) + '</span>';
+    host.innerHTML = html;
   }
 
   /* ── Boot ───────────────────────────────────────────────────────────── */
