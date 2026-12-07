@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self' https://gc.zgo.at; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' blob: https://api.polar.sh https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Four Pillars — Korean Saju for 2027, love and compatibility</title>
+<meta name="description" content="Korean Four Pillars (Saju) calculated from your birth date and time. A free chart and personality reading, a 2027 report, a lifetime love reading, and a two-person compatibility report.">
+<meta name="theme-color" content="#FBF3E6">
+<link rel="canonical" href="https://fourpillars.example/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your 2027, written in your birth chart">
+<meta property="og:description" content="Korean Saju (Four Pillars) calculated from your birth date and time — chart, elements, 2027 report, lifetime love and compatibility.">
+<meta property="og:image" content="assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E97A5E'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23FFF8EC' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/noto-serif-kr-400.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Pretendard (sans) and Noto Serif KR (Korean display) from public CDNs.
+     If either is blocked or offline, the system Korean faces in the CSS stack take over. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Four Pillars, home">
+      <span class="brand-mark" aria-hidden="true">四柱</span>
+      <span class="brand-name">Four Pillars</span>
+    </a>
+    <div class="topbar-right">
+      <nav class="site-nav" aria-label="Main">
+        <a href="#how" data-i18n="nav.how"></a>
+        <a href="#inside" data-i18n="nav.report"></a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="lang.aria">
+        <button type="button" class="lang-btn is-on" data-lang-btn="en">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="ko">한국어</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="landing">
+
+    <!-- ── HERO ─────────────────────────────────────────────────────── -->
+    <section class="hero">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow"></span></p>
+      <h1 id="hero-title" data-i18n="hero.soloTitle"></h1>
+      <p class="lede" id="hero-lede" data-i18n="hero.soloLede"></p>
+      <ul class="trust">
+        <li data-i18n="hero.trust1"></li>
+        <li data-i18n="hero.trust2"></li>
+        <li data-i18n="hero.trust3"></li>
+      </ul>
+      <div class="zodiac-strip" id="zodiac-strip" aria-hidden="true"></div>
+    </section>
+
+    <!-- ── APP CARD ─────────────────────────────────────────────────── -->
+    <section class="app-card" id="read" aria-label="Reading form">
+      <div class="mode-tabs" role="tablist" aria-label="Reading type">
+        <button type="button" class="mode-tab is-on" data-mode="solo" role="tab" aria-selected="true">
+          <span class="mt-name" data-i18n="tab.solo"></span>
+          <span class="mt-price">$1.99</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="lifetime" role="tab" aria-selected="false">
+          <span class="mt-name" data-i18n="tab.lifetime"></span>
+          <span class="mt-price">$1.99</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="compat" role="tab" aria-selected="false">
+          <span class="mt-name" data-i18n="tab.compat"></span>
+          <span class="mt-price">$2.99</span>
+        </button>
+      </div>
+
+      <form id="chart-form" novalidate autocomplete="off">
+        <div class="card-head">
+          <span class="card-seal" aria-hidden="true">命</span>
+          <div>
+            <h2 id="form-head" data-i18n="form.soloHead"></h2>
+            <p id="form-sub" data-i18n="form.soloSub"></p>
+          </div>
+        </div>
+
+        <!-- SOLO -->
+        <div class="fields" id="solo-fields" data-mode-panel="solo">
+          <button type="button" class="demo-chip" data-demo-fill="solo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.7 10.4 12.2 5 10.6 10.4 9z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>
+            <span class="demo-chip-text">
+              <strong data-i18n="form.demoSolo"></strong>
+              <span>1995.03.21 · 08:30</span>
+            </span>
+            <span class="demo-go" data-i18n="form.demoGo"></span>
+          </button>
+          <div class="field">
+            <label for="birth-date" data-i18n="form.date"></label>
+            <input type="text" class="date-input" id="birth-date" inputmode="numeric" placeholder="YYYY-MM-DD" data-i18n-ph="form.phDate" maxlength="10" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="birth-time" data-i18n="form.time"></label>
+              <input type="time" id="birth-time" value="12:00" autocomplete="off">
+            </div>
+            <div class="field field-check">
+              <label class="check" for="time-unknown">
+                <input type="checkbox" id="time-unknown">
+                <span class="check-box" aria-hidden="true"></span>
+                <span data-i18n="form.unknown"></span>
+              </label>
+              <p class="hint" id="time-hint" data-i18n="form.hintTime"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label><span data-i18n="form.gender"></span> <span class="optional" data-i18n="form.optional"></span></label>
+            <div class="segmented" role="group" aria-label="Gender">
+              <button type="button" class="seg" data-gender="female" data-i18n="form.female"></button>
+              <button type="button" class="seg" data-gender="male" data-i18n="form.male"></button>
+              <button type="button" class="seg is-on" data-gender="unspecified" data-i18n="form.none"></button>
+            </div>
+            <p class="hint" data-i18n="form.genderHint"></p>
+          </div>
+          <details class="tz">
+            <summary><span data-i18n="form.tz"></span> <span id="tz-summary">detected</span></summary>
+            <div class="field">
+              <label for="timezone" class="sr-only">UTC offset at birth</label>
+              <select id="timezone"></select>
+              <p class="hint" data-i18n="form.tzHint"></p>
+            </div>
+          </details>
+        </div>
+
+        <!-- LIFETIME LOVE -->
+        <div class="fields" id="lifetime-fields" data-mode-panel="lifetime" hidden>
+          <button type="button" class="demo-chip" data-demo-fill="lifetime">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.7 10.4 12.2 5 10.6 10.4 9z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>
+            <span class="demo-chip-text">
+              <strong data-i18n="form.demoLove"></strong>
+              <span>1995.03.21 · 08:30</span>
+            </span>
+            <span class="demo-go" data-i18n="form.demoGo"></span>
+          </button>
+          <div class="field">
+            <label for="love-date" data-i18n="form.date"></label>
+            <input type="text" class="date-input" id="love-date" inputmode="numeric" placeholder="YYYY-MM-DD" data-i18n-ph="form.phDate" maxlength="10" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="love-time" data-i18n="form.time"></label>
+              <input type="time" id="love-time" value="12:00" autocomplete="off">
+            </div>
+            <div class="field field-check">
+              <label class="check" for="love-unknown">
+                <input type="checkbox" id="love-unknown">
+                <span class="check-box" aria-hidden="true"></span>
+                <span data-i18n="form.unknown"></span>
+              </label>
+              <p class="hint" data-i18n="form.hintTime"></p>
+            </div>
+          </div>
+          <div class="field">
+            <label><span data-i18n="form.gender"></span> <span class="optional" data-i18n="form.required"></span></label>
+            <div class="segmented" role="group" aria-label="Gender">
+              <button type="button" class="seg" data-gender-love="female" data-i18n="form.female"></button>
+              <button type="button" class="seg" data-gender-love="male" data-i18n="form.male"></button>
+            </div>
+            <p class="hint" data-i18n="form.genderHintLove"></p>
+          </div>
+          <details class="tz">
+            <summary><span data-i18n="form.tz"></span> <span id="love-tz-summary">detected</span></summary>
+            <div class="field">
+              <label for="love-tz" class="sr-only">UTC offset at birth</label>
+              <select id="love-tz"></select>
+              <p class="hint" data-i18n="form.tzHint"></p>
+            </div>
+          </details>
+        </div>
+
+        <!-- COMPATIBILITY -->
+        <div class="fields" id="compat-fields" data-mode-panel="compat" hidden>
+          <button type="button" class="demo-chip" data-demo-fill="compat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.7 10.4 12.2 5 10.6 10.4 9z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>
+            <span class="demo-chip-text">
+              <strong data-i18n="form.demoCompat"></strong>
+              <span>1995.03.21 × 1992.11.05</span>
+            </span>
+            <span class="demo-go" data-i18n="form.demoGo"></span>
+          </button>
+          <div class="person-block" data-person="a">
+            <div class="person-head">
+              <span class="person-tag">A</span>
+              <h3 data-i18n="form.you"></h3>
+            </div>
+            <div class="field">
+              <label for="a-date" data-i18n="form.date"></label>
+              <input type="text" class="date-input" id="a-date" inputmode="numeric" placeholder="YYYY-MM-DD" data-i18n-ph="form.phDate" maxlength="10" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="a-time" data-i18n="form.time"></label>
+                <input type="time" id="a-time" value="12:00" autocomplete="off">
+              </div>
+              <div class="field field-check">
+                <label class="check" for="a-unknown">
+                  <input type="checkbox" id="a-unknown">
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span data-i18n="form.unknown"></span>
+                </label>
+              </div>
+            </div>
+            <div class="field">
+              <label><span data-i18n="form.gender"></span> <span class="optional" data-i18n="form.optional"></span></label>
+              <div class="segmented" role="group" aria-label="Gender">
+                <button type="button" class="seg" data-gender-a="female" data-i18n="form.female"></button>
+                <button type="button" class="seg" data-gender-a="male" data-i18n="form.male"></button>
+                <button type="button" class="seg is-on" data-gender-a="unspecified" data-i18n="form.none"></button>
+              </div>
+            </div>
+            <details class="tz">
+              <summary><span data-i18n="form.tz"></span> <span id="a-tz-summary">detected</span></summary>
+              <div class="field">
+                <label for="a-tz" class="sr-only">UTC offset at birth</label>
+                <select id="a-tz"></select>
+              </div>
+            </details>
+          </div>
+
+          <div class="person-block" data-person="b">
+            <div class="person-head">
+              <span class="person-tag b">B</span>
+              <h3 data-i18n="form.them"></h3>
+            </div>
+            <div class="field">
+              <label for="b-date" data-i18n="form.date"></label>
+              <input type="text" class="date-input" id="b-date" inputmode="numeric" placeholder="YYYY-MM-DD" data-i18n-ph="form.phDate" maxlength="10" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="b-time" data-i18n="form.time"></label>
+                <input type="time" id="b-time" value="12:00" autocomplete="off">
+              </div>
+              <div class="field field-check">
+                <label class="check" for="b-unknown">
+                  <input type="checkbox" id="b-unknown">
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span data-i18n="form.unknown"></span>
+                </label>
+              </div>
+            </div>
+            <div class="field">
+              <label><span data-i18n="form.gender"></span> <span class="optional" data-i18n="form.optional"></span></label>
+              <div class="segmented" role="group" aria-label="Gender">
+                <button type="button" class="seg" data-gender-b="female" data-i18n="form.female"></button>
+                <button type="button" class="seg" data-gender-b="male" data-i18n="form.male"></button>
+                <button type="button" class="seg is-on" data-gender-b="unspecified" data-i18n="form.none"></button>
+              </div>
+            </div>
+            <details class="tz">
+              <summary><span data-i18n="form.tz"></span> <span id="b-tz-summary">detected</span></summary>
+              <div class="field">
+                <label for="b-tz" class="sr-only">UTC offset at birth</label>
+                <select id="b-tz"></select>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn">
+          <span id="submit-label" data-i18n="form.submitSolo"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-note privacy-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span data-i18n="form.privacy"></span>
+        </p>
+        <p class="form-note" data-i18n="form.note"></p>
+      </form>
+    </section>
+
+    </div>
+
+    <!-- ── SOLO RESULT ──────────────────────────────────────────────── -->
+    <section id="solo-result" class="result" hidden aria-live="polite">
+      <header class="result-head">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="result.eyebrow"></span></p>
+        <h2 class="result-title"><span data-i18n="result.title"></span> <span id="result-date-label">—</span></h2>
+        <p class="result-sub" id="result-sub"></p>
+        <div class="result-actions">
+          <button class="btn btn-soft" id="share-card-btn" type="button" data-i18n="result.share"></button>
+          <button class="btn btn-ghost" id="edit-btn" type="button" data-i18n="result.change"></button>
+        </div>
+      </header>
+
+      <div class="result-grid">
+      <div class="chart-col">
+
+      <div class="zodiac-row">
+        <div class="zodiac-card">
+          <div class="zodiac-art" id="zodiac-day"></div>
+          <p class="zodiac-label" data-i18n="zodiac.day"></p>
+          <p class="zodiac-el" id="zodiac-el"></p>
+        </div>
+      </div>
+
+      <div class="pillars" id="pillars"></div>
+      <div class="shensha-bar" id="shensha-bar" hidden></div>
+      <p class="calc-note" id="calc-note"></p>
+
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="result.elements"></h3>
+            <span class="panel-tag" id="elements-tag"></span>
+          </div>
+          <div class="elements-body">
+            <div class="bars" id="bars"></div>
+            <div class="radar" id="radar" aria-hidden="true"></div>
+          </div>
+          <p class="panel-note" id="elements-note"></p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3 data-i18n="result.daymaster"></h3>
+            <span class="panel-tag" id="dm-roman">—</span>
+          </div>
+          <div class="dm-hero">
+            <span class="dm-hanja" id="dm-hanja">甲</span>
+            <div>
+              <p class="dm-name" id="dm-name">—</p>
+              <p class="dm-sub" id="dm-sub">—</p>
+            </div>
+          </div>
+          <p class="dm-essence" id="dm-essence"></p>
+          <ul class="keywords" id="dm-keywords"></ul>
+        </section>
+      </div>
+
+      </div>
+
+      <div class="reading-col">
+      <section class="panel nature-panel">
+        <div class="panel-head">
+          <h3 data-i18n="result.nature"></h3>
+          <span class="panel-tag" id="nature-tag">free</span>
+        </div>
+        <p class="nature-text" id="nature-text"></p>
+        <div class="nature-grid">
+          <div>
+            <h4 data-i18n="result.strengths"></h4>
+            <ul class="nature-list" id="nature-strengths"></ul>
+          </div>
+          <div>
+            <h4 data-i18n="result.shadow"></h4>
+            <p class="nature-shadow" id="nature-shadow"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="year-teaser">
+        <div class="year-mark" aria-hidden="true">
+          <span class="year-hanja">丁未</span>
+          <span class="year-goat" id="year-goat">GOAT</span>
+        </div>
+        <div class="year-copy">
+          <p class="eyebrow light"><span class="dot"></span><span data-i18n="result.yearEyebrow"></span></p>
+          <h3 id="year-headline">—</h3>
+          <p id="year-detail"></p>
+          <p class="year-line" id="year-line"></p>
+        </div>
+      </section>
+
+      <section class="report" id="solo-report">
+        <div class="report-head">
+          <div>
+            <p class="eyebrow"><span class="dot"></span><span data-i18n="result.reportEyebrow"></span></p>
+            <h3 data-i18n="product.solo"></h3>
+            <p class="report-lede" data-i18n="product.soloLede"></p>
+          </div>
+          <div class="report-price">
+            <span class="price">$1.99</span>
+            <span class="price-note" data-i18n="price.oneTime"></span>
+          </div>
+        </div>
+        <div class="report-body" id="report-body"></div>
+        <div class="unlock-bar" id="solo-unlock-bar">
+          <div class="unlock-copy">
+            <strong data-i18n="unlock.barTitle"></strong>
+            <span data-i18n="unlock.barSub"></span>
+          </div>
+          <button class="btn btn-primary" id="solo-unlock-btn" type="button"></button>
+        </div>
+        <p class="unlocked-note" id="solo-unlocked-note" hidden>
+          <span data-i18n="unlock.note"></span>
+          <button class="link-btn" id="print-btn" type="button" data-i18n="unlock.pdf"></button>
+        </p>
+      </section>
+
+      <p class="disclaimer" id="disclaimer"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- ── LIFETIME LOVE RESULT ─────────────────────────────────────── -->
+    <section id="love-result" class="result" hidden aria-live="polite">
+      <header class="result-head">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="love.eyebrow"></span></p>
+        <h2 class="result-title" data-i18n="love.title"></h2>
+        <p class="result-sub" id="love-sub"></p>
+        <div class="result-actions">
+          <button class="btn btn-soft" id="love-share-btn" type="button" data-i18n="love.share"></button>
+          <button class="btn btn-ghost" id="love-change-btn" type="button" data-i18n="result.change"></button>
+        </div>
+      </header>
+
+      <div class="result-grid">
+      <div class="chart-col">
+
+      <section class="love-profile">
+        <div class="love-art" id="love-zodiac"></div>
+        <div class="love-copy">
+          <p class="love-name" id="love-archetype">—</p>
+          <p class="love-summary" id="love-summary"></p>
+        </div>
+      </section>
+
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-label" data-i18n="love.spouse"></span>
+          <span class="stat-value" id="love-spouse">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="love.peach"></span>
+          <span class="stat-value" id="love-peach">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="love.wave"></span>
+          <span class="stat-value" id="love-wave-count">—</span>
+        </div>
+      </div>
+
+      <p class="wave-line" id="love-wave-line"></p>
+
+      </div>
+
+      <div class="reading-col">
+      <section class="report" id="love-report">
+        <div class="report-head">
+          <div>
+            <p class="eyebrow"><span class="dot"></span><span data-i18n="love.reportEyebrow"></span></p>
+            <h3 data-i18n="product.lifetime"></h3>
+            <p class="report-lede" data-i18n="product.lifetimeLede"></p>
+          </div>
+          <div class="report-price">
+            <span class="price">$1.99</span>
+            <span class="price-note" data-i18n="price.oneTime"></span>
+          </div>
+        </div>
+        <div class="report-body" id="love-report-body"></div>
+        <div class="unlock-bar" id="love-unlock-bar">
+          <div class="unlock-copy">
+            <strong data-i18n="unlock.barTitle"></strong>
+            <span data-i18n="unlock.barSub"></span>
+          </div>
+          <button class="btn btn-primary" id="love-unlock-btn" type="button"></button>
+        </div>
+        <p class="unlocked-note" id="love-unlocked-note" hidden data-i18n="unlock.note"></p>
+      </section>
+      <p class="disclaimer" id="love-disclaimer"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- ── COMPAT RESULT ────────────────────────────────────────────── -->
+    <section id="compat-result" class="result" hidden aria-live="polite">
+      <header class="result-head">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="compat.eyebrow"></span></p>
+        <h2 class="result-title" data-i18n="compat.title"></h2>
+        <p class="result-sub" id="compat-sub"></p>
+        <div class="result-actions">
+          <button class="btn btn-soft" id="compat-share-btn" type="button" data-i18n="compat.share"></button>
+          <button class="btn btn-ghost" id="compat-change-btn" type="button" data-i18n="result.change"></button>
+        </div>
+      </header>
+
+      <div class="result-grid">
+      <div class="chart-col">
+
+      <section class="pair-card">
+        <div class="pair-figures">
+          <figure class="pair-figure">
+            <div class="pair-art" id="compat-a-char"></div>
+            <figcaption>
+              <span class="pair-role" data-i18n="compat.you"></span>
+              <span class="pair-name" id="compat-a-name">—</span>
+              <span class="pair-meta" id="compat-a-meta"></span>
+            </figcaption>
+          </figure>
+          <div class="pair-heart" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg>
+          </div>
+          <figure class="pair-figure flip">
+            <div class="pair-art" id="compat-b-char"></div>
+            <figcaption>
+              <span class="pair-role" data-i18n="compat.them"></span>
+              <span class="pair-name" id="compat-b-name">—</span>
+              <span class="pair-meta" id="compat-b-meta"></span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="score-block">
+          <span class="badge" id="compat-badge">—</span>
+          <h3 class="pair-title" id="compat-title">—</h3>
+          <div class="score-row">
+            <span class="score-num" id="compat-score-num">—</span>
+            <div class="score-meter"><span id="compat-score-bar"></span></div>
+            <span class="score-band" id="compat-score-band">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3 data-i18n="compat.chips"></h3>
+        </div>
+        <ul class="chip-list" id="compat-chips"></ul>
+        <p class="panel-note" id="compat-synergy"></p>
+      </section>
+
+      <section class="see-you">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="compat.seeYou"></span></p>
+        <p class="see-you-text" id="compat-see-hook"></p>
+        <p class="see-you-teaser" id="compat-see-teaser"></p>
+      </section>
+
+      </div>
+
+      <div class="reading-col">
+      <section class="report" id="compat-report">
+        <div class="report-head">
+          <div>
+            <p class="eyebrow"><span class="dot"></span><span data-i18n="compat.reportEyebrow"></span></p>
+            <h3 data-i18n="product.compat"></h3>
+            <p class="report-lede" data-i18n="product.compatLede"></p>
+          </div>
+          <div class="report-price">
+            <span class="price">$2.99</span>
+            <span class="price-note" data-i18n="price.oneTime"></span>
+          </div>
+        </div>
+        <div class="report-body" id="compat-report-body"></div>
+        <div class="unlock-bar" id="compat-unlock-bar">
+          <div class="unlock-copy">
+            <strong data-i18n="unlock.barTitle"></strong>
+            <span data-i18n="unlock.barSub"></span>
+          </div>
+          <button class="btn btn-primary" id="compat-unlock-btn" type="button"></button>
+        </div>
+        <p class="unlocked-note" id="compat-unlocked-note" hidden data-i18n="unlock.note"></p>
+      </section>
+      <p class="disclaimer" id="compat-disclaimer"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- ── HOW ──────────────────────────────────────────────────────── -->
+    <section class="how" id="how">
+      <div class="section-head">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="how.eyebrow"></span></p>
+        <h2 data-i18n="how.title"></h2>
+        <p class="section-lede" data-i18n="how.lede"></p>
+      </div>
+      <ol class="how-steps">
+        <li><span class="step-num">01</span><h3 data-i18n="how.s1t"></h3><p data-i18n="how.s1p"></p></li>
+        <li><span class="step-num">02</span><h3 data-i18n="how.s2t"></h3><p data-i18n="how.s2p"></p></li>
+        <li><span class="step-num">03</span><h3 data-i18n="how.s3t"></h3><p data-i18n="how.s3p"></p></li>
+      </ol>
+      <div class="method-note"><p data-i18n="how.note"></p></div>
+    </section>
+
+    <!-- ── INSIDE ───────────────────────────────────────────────────── -->
+    <section class="inside" id="inside">
+      <div class="inside-copy">
+        <p class="eyebrow"><span class="dot"></span><span data-i18n="inside.eyebrow"></span></p>
+        <h2 data-i18n="inside.title"></h2>
+        <p class="section-lede" data-i18n="inside.lede"></p>
+        <ol class="chapters">
+          <li><span>01</span><div><strong data-i18n="inside.solo"></strong><p data-i18n="inside.soloP"></p></div></li>
+          <li><span>02</span><div><strong data-i18n="inside.love"></strong><p data-i18n="inside.loveP"></p></div></li>
+          <li><span>03</span><div><strong data-i18n="inside.compat"></strong><p data-i18n="inside.compatP"></p></div></li>
+        </ol>
+      </div>
+      <aside class="inside-card">
+        <span class="inside-hanja" aria-hidden="true">丁未</span>
+        <p class="inside-eyebrow">2027</p>
+        <p class="inside-note" data-i18n="inside.note"></p>
+        <a href="#read" class="btn btn-primary" data-i18n="inside.cta"></a>
+        <p class="inside-hint" data-i18n="inside.hint"></p>
+      </aside>
+    </section>
+
+    <footer class="site-foot">
+      <div class="foot-brand">
+        <span class="brand-mark small" aria-hidden="true">四柱</span>
+        <div>
+          <strong>Four Pillars</strong>
+          <p data-i18n="foot.tagline"></p>
+        </div>
+      </div>
+      <p class="foot-legal">
+        © <span id="year-now">2026</span> Four Pillars. <span data-i18n="foot.legal"></span><br>
+        <strong data-i18n="foot.privacy"></strong> <span data-i18n="foot.close"></span>
+      </p>
+    </footer>
+  </main>
+</div>
+
+<!-- ── SHARE MODAL ────────────────────────────────────────────────────── -->
+<div class="modal" id="share-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <button class="modal-x" type="button" data-close aria-label="Close">×</button>
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="share.eyebrow"></span></p>
+    <h3 id="share-title" data-i18n="share.title"></h3>
+    <p class="modal-lede" id="share-lede" data-i18n="share.lede"></p>
+    <div class="share-preview"><img id="share-img" alt="Preview of your K-Saju card"></div>
+    <div class="share-actions">
+      <button class="btn btn-primary" id="download-card" type="button" data-i18n="share.download"></button>
+      <button class="btn btn-ghost" id="native-share" type="button" hidden data-i18n="share.native"></button>
+      <div class="ratio-toggle" role="group" aria-label="Card format">
+        <button class="seg is-on" data-ratio="story" type="button" data-i18n="share.story"></button>
+        <button class="seg" data-ratio="square" type="button" data-i18n="share.square"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── UNLOCK MODAL ───────────────────────────────────────────────────── -->
+<div class="modal" id="unlock-modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card small" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+    <button class="modal-x" type="button" data-close aria-label="Close">×</button>
+    <p class="eyebrow"><span class="dot"></span><span data-i18n="modal.eyebrow"></span></p>
+    <h3 id="unlock-title">—</h3>
+    <p class="modal-lede" data-i18n="modal.lede"></p>
+    <ol class="unlock-steps">
+      <li><span>1</span><span><span data-i18n="modal.step1"></span> <strong data-price>$1.99</strong> <span data-i18n="modal.step1b"></span></span></li>
+      <li><span>2</span><span data-i18n="modal.step2"></span></li>
+      <li><span>3</span><span data-i18n="modal.step3"></span></li>
+    </ol>
+    <a class="btn btn-primary" id="checkout-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+    <div class="code-row">
+      <label for="code-input" class="sr-only" data-i18n="modal.code"></label>
+      <input id="code-input" type="text" placeholder="Access code" data-i18n-ph="modal.code" autocomplete="off" spellcheck="false" maxlength="40" autocapitalize="characters">
+      <button class="btn btn-ghost" id="code-submit" type="button" data-i18n="modal.unlock"></button>
+    </div>
+    <p class="code-error" id="code-error" role="alert" hidden data-i18n="modal.error"></p>
+    <p class="hint center" data-i18n="modal.hint"></p>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/zodiac.js"></script>
+<script src="assets/js/saju.js"></script>
+<script src="assets/js/reading.js"></script>
+<script src="assets/js/compat.js"></script>
+<script src="assets/js/compat-reading.js"></script>
+<script src="assets/js/lifetime.js"></script>
+<script src="assets/js/lifetime-reading.js"></script>
+<script src="assets/js/card.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

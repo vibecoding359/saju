@@ -1,0 +1,13 @@
+# Local development only — never published
+tests/
+screenshots/
+.tmp/
+
+# OS / editor droppings
+.DS_Store
+Thumbs.db
+*.pyc
+__pycache__/
+*.log
+*.bak
+*.zip

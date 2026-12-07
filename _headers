@@ -1,0 +1,28 @@
+# Four Pillars — static hosting headers (Netlify / Cloudflare Pages read this file).
+# Kept in sync with the <meta http-equiv="Content-Security-Policy"> in index.html.
+#
+# The font CDNs are the only external origins the page needs: Pretendard from
+# jsDelivr, Noto Serif KR from Google Fonts. Everything else stays on 'self'.
+#
+# frame-ancestors only works as an HTTP header (browsers ignore it in a <meta>
+# CSP), so clickjacking defence lives here, backed up by X-Frame-Options.
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self' https://gc.zgo.at; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' blob: https://api.polar.sh https://*.goatcounter.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+/assets/*
+  Cache-Control: public, max-age=86400
+
+# config.js is edited at launch (checkout URLs, access-code hashes) and must
+# never be served stale: a cached copy would keep an old checkout link or an old
+# access code for up to a day. Same for the page itself.
+/assets/js/config.js
+  Cache-Control: no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate

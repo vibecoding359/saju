@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# The paid report is rendered in the browser; there is nothing to crawl behind the checkout.
