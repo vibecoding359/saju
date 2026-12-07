@@ -1345,7 +1345,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   html, body { background: #fff !important; color: #111; }
   body::after, .grain, .topbar, .hero, .how, .inside, .site-foot,
   .result-actions, .unlock-bar, .unlocked-note, .locked, .lock-badge, .toc, .toc-label,
-  .teaser, .modal, .app-card, .zodiac-row, .stat-row, .result-head::after, .hook,
+  .teaser, .modal, .app-card, .zodiac-row, .result-head::after, .hook,
   .shensha-bar .shensha-tag.is-none { display: none !important; }
   .shell { max-width: none; padding: 0; margin: 0; }
   .result {
@@ -1363,7 +1363,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
     background: #fff !important; border: 0 !important; box-shadow: none !important;
     padding-left: 0; padding-right: 0;
   }
-  .panel { break-inside: avoid; border-top: .5pt solid #DDD !important; padding-top: 8pt; }
+  .panel { break-inside: avoid; border-top: .5pt solid #DDD !important; padding-top: 8pt; border-radius: 0; }
   .report-head { break-after: avoid; }
   .report-body { break-before: auto; }
   .chapter { break-inside: auto; border-bottom: .5pt solid #EEE; animation: none !important; padding-left: 22pt; }
@@ -1381,10 +1381,39 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .year-teaser::after, .unlock-bar::after { display: none !important; }
   .spouse-frame { box-shadow: 0 0 0 .5pt #DDD !important; background: #fff !important; transform: none !important; }
   .spouse-figure { max-width: 150pt; }
-  .spouse-chips li, .kw, .keywords li, .el-chip, .pillar-gods .pg {
+  .spouse-chips li, .kw, .keywords li, .el-chip, .pillar-gods .pg, .chip-list li {
     background: #fff !important; border: .5pt solid #DDD !important; color: #333 !important;
     box-shadow: none !important;
   }
+  /* Lifetime love and compatibility carry their own summary cards; on paper they
+     are a hairline box on white, never a tinted screen card. */
+  .love-profile, .pair-card {
+    background: #fff !important; box-shadow: none !important;
+    border: .5pt solid #DDD; break-inside: avoid;
+    padding-left: 10pt; padding-right: 10pt;
+  }
+  .love-name, .pair-name, .pair-title, .score-num, .stat-value { color: #111 !important; }
+  .love-summary, .pair-meta, .pair-role, .score-band, .stat-label { color: #444 !important; }
+  .love-art, .pair-art {
+    background: #fff !important; box-shadow: none !important;
+    border: 1pt solid var(--zt-ring, #CCC);
+  }
+  .pair-heart {
+    background: #fff !important; box-shadow: none !important;
+    color: #333 !important; border: .5pt solid #DDD;
+  }
+  .badge {
+    background: #fff !important; box-shadow: none !important;
+    color: #333 !important; border: .5pt solid #DDD !important;
+  }
+  .score-meter { background: #EDEDED !important; }
+  .score-meter span { background: #444 !important; transition: none !important; }
+  .stat-row { display: grid !important; break-inside: avoid; }
+  .stat {
+    background: #fff !important; box-shadow: none !important;
+    border: .5pt solid #DDD; border-radius: 4pt;
+  }
+  .love-profile, .wave-line, .pair-card, .see-you { break-inside: avoid; }
   .report-recap { break-inside: avoid; }
   a { text-decoration: none; color: #111; }
   a[href]::after { content: ''; }

@@ -358,7 +358,11 @@
     $('#compat-unlock-btn').addEventListener('click', function () { openUnlock('compat'); });
     $('#code-submit').addEventListener('click', tryCode);
     $('#code-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
-    $('#print-btn').addEventListener('click', function () { window.print(); });
+    // Every unlocked report (2027, lifetime love, compatibility) saves to PDF the
+    // same way: the browser's own print dialog on the @media print stylesheet.
+    $$('.print-btn').forEach(function (b) {
+      b.addEventListener('click', function () { window.print(); });
+    });
 
     $('#share-card-btn').addEventListener('click', function () { openShare('solo'); });
     $('#love-share-btn').addEventListener('click', function () { openShare('love'); });
