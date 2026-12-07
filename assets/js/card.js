@@ -1,5 +1,5 @@
 /*!
- * card.js — shareable K-Saju cards drawn on a canvas (1080×1920 or 1080×1080).
+ * card.js — shareable 4pillars cards drawn on a canvas (1080×1920 or 1080×1080).
  * Three designs: the 2027 chart, the lifetime love profile, and the
  * two-person compatibility card. The twelve animals come from the same
  * illustrated set as the app (assets/img/zodiac), so the colour coding is identical.
@@ -247,7 +247,7 @@
 
     ctx.fillStyle = C.ink;
     ctx.font = font(21, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
-    spaced(ctx, 'FOUR PILLARS', left, pad + 74, 6);
+    spaced(ctx, '4PILLARS', left, pad + 74, 6);
     ctx.font = font(20, 300);
     ctx.fillStyle = C.muted;
     ctx.fillText(isKo ? '한국 사주' : 'KOREAN SAJU', left, pad + 104);
@@ -374,7 +374,7 @@
       });
     }
 
-    footer(ctx, W, H, pad, isKo ? '사주 · 여덟 글자' : 'four pillars · eight characters', siteHost());
+    footer(ctx, W, H, pad, isKo ? '사주 · 여덟 글자' : '4pillars · eight characters', siteHost());
     return cv;
   }
 
@@ -390,7 +390,7 @@
     ctx.fillStyle = C.ink;
     ctx.font = font(17, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
     ctx.textAlign = 'left';
-    spaced(ctx, isKo ? '사주 · 한국' : 'FOUR PILLARS · KOREAN SAJU', left, pad + 60, 4);
+    spaced(ctx, isKo ? '사주 · 한국' : '4PILLARS · KOREAN SAJU', left, pad + 60, 4);
     if (animal) animalDisc(ctx, animal, right - 62, pad + 84, 108, EL_COLORS[chart.dayMaster.element]);
 
     ctx.font = font(88, 500);
@@ -738,10 +738,10 @@
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'left';
     ctx.font = font(21, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
-    spaced(ctx, 'FOUR PILLARS', left, pad + 74, 6);
+    spaced(ctx, '4PILLARS', left, pad + 74, 6);
     ctx.fillStyle = C.muted;
     ctx.font = font(18, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
-    spaced(ctx, isKo ? '한국 사주' : 'K-SAJU', right, pad + 74, 4, 'right');
+    spaced(ctx, isKo ? '한국 사주' : 'KOREAN SAJU', right, pad + 74, 4, 'right');
 
     // Rarity badge
     var badge = String(hook.rarity.label).toUpperCase();

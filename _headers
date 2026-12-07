@@ -1,4 +1,4 @@
-# Four Pillars — static hosting headers (Netlify / Cloudflare Pages read this file).
+# 4pillars — static hosting headers (Netlify / Cloudflare Pages read this file).
 # Kept in sync with the <meta http-equiv="Content-Security-Policy"> in index.html.
 #
 # The font CDNs are the only external origins the page needs: Pretendard from

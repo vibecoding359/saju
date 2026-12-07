@@ -400,7 +400,6 @@
     $('#disclaimer').textContent = t('disclaimer');
     $('#love-disclaimer').textContent = t('disclaimer');
     $('#compat-disclaimer').textContent = t('disclaimer');
-    renderZodiacStrip();
   }
 
   function bindUnknown(checkSel, timeSel, hintSel) {
@@ -1566,9 +1565,9 @@
 
   function downloadCard() {
     if (!state.cardBlob) return;
-    var base = state.cardType === 'compat' ? 'k-saju-compatibility'
-      : state.cardType === 'love' ? 'k-saju-love'
-        : state.cardType === 'hook' ? 'k-saju-hook' : 'k-saju-2027';
+    var base = state.cardType === 'compat' ? '4pillars-compatibility'
+      : state.cardType === 'love' ? '4pillars-love'
+        : state.cardType === 'hook' ? '4pillars-hook' : '4pillars-2027';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(state.cardBlob);
     a.download = base + '-' + (state.cardType === 'hook' ? 'story' : state.ratio) + '.png';
@@ -1579,26 +1578,16 @@
 
   function nativeShare() {
     if (!state.cardBlob) return;
-    var file = new File([state.cardBlob], 'k-saju.png', { type: 'image/png' });
-    var title = state.cardType === 'compat' ? (ko() ? '우리 궁합 카드' : 'Our K-Saju compatibility card')
+    var file = new File([state.cardBlob], '4pillars.png', { type: 'image/png' });
+    var title = state.cardType === 'compat' ? (ko() ? '우리 궁합 카드' : 'Our 4pillars compatibility card')
       : state.cardType === 'love' ? (ko() ? '내 평생 연애운 카드' : 'My lifetime love card')
-        : state.cardType === 'hook' ? (ko() ? '내 사주 별명 카드' : 'My K-Saju nickname card')
-          : (ko() ? '내 2027 사주 카드' : 'My 2027 K-Saju card');
+        : state.cardType === 'hook' ? (ko() ? '내 사주 별명 카드' : 'My 4pillars nickname card')
+          : (ko() ? '내 2027 사주 카드' : 'My 4pillars 2027 card');
     navigator.share({
       files: [file],
       title: title,
-      text: ko() ? '사주로 읽은 나의 카드.' : 'My Korean Four Pillars card.',
+      text: ko() ? '사주로 읽은 나의 카드.' : 'My Korean saju card.',
     }).catch(function () {});
-  }
-
-  /* ── Decorative strip ───────────────────────────────────────────────── */
-
-  function renderZodiacStrip() {
-    var host = $('#zodiac-strip');
-    if (!host) return;
-    var html = '';
-    for (var i = 0; i < 12; i++) html += '<span>' + Zodiac.img(i, { label: false, cls: 'strip' }) + '</span>';
-    host.innerHTML = html;
   }
 
   /* ── Boot ───────────────────────────────────────────────────────────── */

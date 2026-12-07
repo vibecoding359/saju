@@ -7,7 +7,7 @@
  *
  * Three deterministic pieces:
  *
- *  1. Rarity & archetype — a playful "K-Saju archetype rarity" from the 60갑자
+ *  1. Rarity & archetype — a playful "4pillars archetype rarity" from the 60갑자
  *     day pillar, the element balance and the season. It is a reading game, not
  *     a population statistic, and the copy says so.
  *  2. Lucky colour — the element the chart actually needs (용신/보완 오행):

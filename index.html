@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self'; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<title>Four Pillars — Korean Saju for 2027, love and compatibility</title>
-<meta name="description" content="Korean Four Pillars (Saju) calculated from your birth date and time. A free chart and personality reading, a 2027 report, a lifetime love reading, and a two-person compatibility report.">
+<title>4pillars — Korean Saju for 2027, love and compatibility</title>
+<meta name="description" content="Korean saju (four pillars) calculated from your birth date and time. A free chart and personality reading, a 2027 report, a lifetime love reading, and a two-person compatibility report.">
 <meta name="theme-color" content="#FBF3E6">
 <link rel="canonical" href="https://saju4pillars.netlify.app/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Four Pillars">
+<meta property="og:site_name" content="4pillars">
 <meta property="og:url" content="https://saju4pillars.netlify.app/">
 <meta property="og:title" content="Your 2027, written in your birth chart">
-<meta property="og:description" content="Korean Saju (Four Pillars) calculated from your birth date and time — chart, elements, 2027 report, lifetime love and compatibility.">
+<meta property="og:description" content="Korean saju (four pillars) calculated from your birth date and time — chart, elements, 2027 report, lifetime love and compatibility.">
 <meta property="og:image" content="https://saju4pillars.netlify.app/assets/og.png">
-<meta property="og:image:alt" content="Four Pillars — a Korean saju chart drawn as zodiac animals">
+<meta property="og:image:alt" content="4pillars — Korean zodiac animals painted in ink and watercolour">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://saju4pillars.netlify.app/assets/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E97A5E'/%3E%3Ctext x='32' y='44' font-size='30' text-anchor='middle' fill='%23FFF8EC' font-family='serif'%3E%E5%9B%9B%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/img/hero-zodiac.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-serif-kr-400.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Pretendard (sans) and Noto Serif KR (Korean display) from public CDNs.
@@ -35,9 +37,9 @@
 
 <div class="shell">
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="Four Pillars, home">
+    <a class="brand" href="#top" aria-label="4pillars, home">
       <span class="brand-mark" aria-hidden="true">四柱</span>
-      <span class="brand-name">Four Pillars</span>
+      <span class="brand-name">4pillars</span>
     </a>
     <div class="topbar-right">
       <nav class="site-nav" aria-label="Main">
@@ -59,7 +61,10 @@
       <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow"></span></p>
       <h1 id="hero-title" data-i18n="hero.soloTitle"></h1>
       <p class="lede" id="hero-lede" data-i18n="hero.soloLede"></p>
-      <div class="zodiac-strip" id="zodiac-strip" aria-hidden="true"></div>
+      <figure class="hero-art">
+        <img src="assets/img/hero-zodiac.webp" width="1000" height="1000" fetchpriority="high" decoding="async"
+             alt="The Korean zodiac animals of 4pillars — tiger, rabbit, dragon, snake and pig — painted together in soft ink and watercolour">
+      </figure>
     </section>
 
     <!-- ── APP CARD ─────────────────────────────────────────────────── -->
@@ -669,12 +674,12 @@
       <div class="foot-brand">
         <span class="brand-mark small" aria-hidden="true">四柱</span>
         <div>
-          <strong>Four Pillars</strong>
+          <strong>4pillars</strong>
           <p data-i18n="foot.tagline"></p>
         </div>
       </div>
       <p class="foot-legal">
-        © <span id="year-now">2026</span> Four Pillars. <span data-i18n="foot.legal"></span>
+        © <span id="year-now">2026</span> 4pillars. <span data-i18n="foot.legal"></span>
       </p>
     </footer>
   </main>
@@ -688,7 +693,7 @@
     <p class="eyebrow"><span class="dot"></span><span data-i18n="share.eyebrow"></span></p>
     <h3 id="share-title" data-i18n="share.title"></h3>
     <p class="modal-lede" id="share-lede" data-i18n="share.lede"></p>
-    <div class="share-preview"><img id="share-img" alt="Preview of your K-Saju card"></div>
+    <div class="share-preview"><img id="share-img" alt="Preview of your 4pillars card"></div>
     <div class="share-actions">
       <button class="btn btn-primary" id="download-card" type="button" data-i18n="share.download"></button>
       <button class="btn btn-ghost" id="native-share" type="button" hidden data-i18n="share.native"></button>

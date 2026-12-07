@@ -11,8 +11,8 @@
 
   var STRINGS = {
     en: {
-      'meta.title': 'Four Pillars — Korean Saju for 2027, love and compatibility',
-      'meta.description': 'Korean Four Pillars (Saju) calculated from your birth date and time. A free chart and personality reading, a 2027 report, a lifetime love reading, and a two-person compatibility report.',
+      'meta.title': '4pillars — Korean Saju for 2027, love and compatibility',
+      'meta.description': 'Korean saju (four pillars) calculated from your birth date and time. A free chart and personality reading, a 2027 report, a lifetime love reading, and a two-person compatibility report.',
 
       'nav.how': 'How it works',
       'nav.report': 'The reports',
@@ -21,7 +21,7 @@
 
       'hero.eyebrow': 'Korean Saju · 四柱 · 2027 Fire Goat',
       'hero.soloTitle': 'Your 2027,<br><em>written in your birth chart.</em>',
-      'hero.soloLede': 'Four Pillars reads a life from the year, month, day and hour you were born. Enter them once — get your chart, your element balance, and what 丁未, the Fire Goat, is asking of you.',
+      'hero.soloLede': '4pillars reads a life from the year, month, day and hour you were born. Enter them once — get your chart, your element balance, and what 丁未, the Fire Goat, is asking of you.',
       'hero.lifetimeTitle': 'The shape of your love life,<br><em>written before you met anyone.</em>',
       'hero.lifetimeLede': 'Your chart carries ten-year luck cycles and a spouse star. Read together, they show when love tends to arrive, who fits you, and the pattern you keep repeating.',
       'hero.compatTitle': 'Two charts.<br><em>One honest answer.</em>',
@@ -83,7 +83,7 @@
       'result.title': 'The four pillars of',
       'result.change': 'Change birth data',
       'result.share': 'Download my card',
-      'result.pillars': 'Four Pillars',
+      'result.pillars': '4pillars',
       'result.elements': 'Five-element balance',
       'result.daymaster': 'Your Day Master',
       'result.nature': 'Your nature',
@@ -110,7 +110,7 @@
       'lock.locked': 'locked',
       'lock.chapter': 'chapter',
 
-      'share.eyebrow': 'Your K-Saju card',
+      'share.eyebrow': 'Your 4pillars card',
       'share.title': 'Made for a story.',
       'share.lede': 'A 1080 × 1920 card, ready for Instagram, TikTok or a group chat. Nothing about your birth data is printed beyond the chart itself.',
       'share.download': 'Download PNG',
@@ -130,7 +130,7 @@
       'hook.mood': 'Mood',
       'hook.scene': 'The scene for this chart',
       'hook.save': 'Save the 9:16 story card',
-      'hook.fine': 'A playful K-Saju archetype rarity, not a population statistic. Your birth date never appears on the card.',
+      'hook.fine': 'A playful 4pillars archetype rarity, not a population statistic. Your birth date never appears on the card.',
 
       'modal.eyebrow': 'One-time purchase',
       'modal.lede': 'Pay once, get an access code, and the full report opens on this page. The code is checked on our server — this browser only keeps a receipt, never your birth date, and nothing is stored about you until you unlock.',
@@ -208,7 +208,7 @@
     },
 
     ko: {
-      'meta.title': '사주 네 기둥 — 2027 신년운세 · 평생 연애운 · 궁합',
+      'meta.title': '4pillars — 2027 신년운세 · 평생 연애운 · 궁합',
       'meta.description': '생년월일과 시간으로 계산하는 한국 사주. 무료 사주풀이와 성격 해석, 2027 신년 리포트, 평생 연애운, 두 사람 궁합 리포트.',
 
       'nav.how': '계산 방식',

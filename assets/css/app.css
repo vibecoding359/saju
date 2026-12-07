@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Four Pillars — Korean Saju
+   4pillars — Korean Saju
    Editorial cream-and-ink theme: hanji paper, Noto Serif KR / Pretendard,
    five-element colours, fine rules and soft depth.
    ========================================================================== */
@@ -237,34 +237,28 @@ html[lang="ko"] .hero h1 em { font-style: normal; }
   font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
 }
 
-/* Twelve animals: two rows of six on phones, one row from tablet up. */
-.zodiac-strip {
-  display: grid; grid-template-columns: repeat(6, 1fr);
-  gap: 8px 10px;
-  margin: 2px auto 0;
-  max-width: 430px;
-  padding: 0 2px;
+/* The hero illustration: the zodiac group, framed like a small print so the
+   paper texture of the painting reads as part of the page. */
+.hero-art {
+  margin: 4px auto 0;
+  width: min(100%, 390px);
+  border-radius: 26px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(199, 154, 63, .25),
+    0 24px 46px -28px rgba(94, 66, 40, .8),
+    0 1px 0 rgba(255, 255, 255, .7) inset;
+  animation: artIn .9s var(--ease) both;
 }
-.zodiac-strip > span {
-  display: block; transform-origin: 50% 100%;
-  animation: bob 5.5s var(--ease) infinite;
-  transition: transform .28s var(--ease), filter .28s var(--ease);
-}
-.zodiac-strip > span:hover { transform: translateY(-4px) scale(1.06); filter: drop-shadow(0 6px 8px rgba(120, 88, 52, .18)); }
-.zodiac-strip > span:active { transform: scale(.94); }
-.zodiac-strip img { width: 100%; height: auto; display: block; }
-.zodiac-strip > span:nth-child(2n) { animation-delay: -1.2s; }
-.zodiac-strip > span:nth-child(3n) { animation-delay: -2.4s; }
-.zodiac-strip > span:nth-child(4n) { animation-delay: -3.4s; }
-.zodiac-strip > span:nth-child(5n) { animation-delay: -4.2s; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.hero-art img { display: block; width: 100%; height: auto; }
+@keyframes artIn { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
 @keyframes hop {
   0% { transform: translateY(0) scale(1); }
   35% { transform: translateY(-8px) scale(1.07); }
   70% { transform: translateY(0) scale(.99); }
   100% { transform: translateY(0) scale(1); }
 }
-.zodiac-strip > span:hover { animation: hop .7s var(--ease); }
 
 /* ── App card ─────────────────────────────────────────────────────────── */
 
@@ -1265,8 +1259,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .site-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
   .foot-legal { max-width: 440px; text-align: right; }
   .wave-grid { grid-template-columns: 1fr 1fr; }
-  .zodiac-strip { display: flex; justify-content: space-between; gap: 6px; max-width: none; }
-  .zodiac-strip > span { flex: 1 1 0; min-width: 0; max-width: 54px; }
+  .hero-art { width: min(100%, 420px); }
   .toc { grid-template-columns: 1fr 1fr; }
 }
 
@@ -1293,8 +1286,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .hero::before { left: 46%; width: 92%; height: 76%; }
   .hero h1 { margin-left: 0; margin-right: 0; max-width: 12.5em; font-size: clamp(2.9rem, 4.4vw, 3.6rem); }
   .lede { margin-left: 0; margin-right: 0; font-size: 15px; max-width: 31rem; }
-  .zodiac-strip { display: grid; grid-template-columns: repeat(6, 56px); gap: 10px 12px; justify-content: start; margin-top: 8px; }
-  .zodiac-strip > span { width: auto; max-width: none; }
+  .hero-art { width: 100%; max-width: 392px; margin: 8px 0 0; }
   .app-card { margin: 0; max-width: none; padding: 18px 24px 24px; }
   .app-card .card-head h2 { font-size: 21px; }
 
@@ -1328,7 +1320,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .spouse-figure { max-width: 240px; }
 }
 
-@media (min-width: 1000px) and (max-height: 780px) {
+@media (min-width: 1000px) and (max-height: 900px) {
   .hero { position: static; }
 }
 

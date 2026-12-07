@@ -1,4 +1,4 @@
-# Four Pillars — K-Saju web app
+# 4pillars — Korean saju web app
 
 **라이브: https://saju4pillars.netlify.app** (Netlify 정적 배포)
 

@@ -19,7 +19,7 @@
 
   var KSAJU_CONFIG = {
     // ── Brand ──────────────────────────────────────────────────────────────
-    siteName: 'Four Pillars',
+    siteName: '4pillars',
     siteTagline: 'Korean Saju for the year ahead',
     siteUrl: 'https://saju4pillars.netlify.app', // ← live domain (share card footer), change only if the domain moves
     supportEmail: 'hello@saju4pillars.netlify.app', // ← TODO: netlify.app does not receive mail; point this at a real inbox before the page shows it (it is not rendered anywhere yet)
