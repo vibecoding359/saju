@@ -777,6 +777,17 @@ html[lang="ko"] .chapter p { line-height: 1.9; }
 }
 .teaser-tag svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2; }
 
+/* Shown for the moment between the access code being accepted and the paid
+   chapters arriving from the server gate. */
+.report-loading {
+  margin: 18px 0 0; padding: 22px 18px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(59, 50, 40, .04), rgba(59, 50, 40, .012));
+  border: 1px solid rgba(59, 50, 40, .05);
+  font-size: 13px; letter-spacing: .02em; color: var(--ink-3, rgba(59, 50, 40, .55));
+  text-align: center;
+}
+
 .toc-label {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   margin: 18px 0 9px;

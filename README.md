@@ -19,11 +19,11 @@
 ## 폴더 구조
 
 ```
-saju/
+k-saju-web/
 ├─ index.html                  # 랜딩 + 입력 + 결과 + 리포트 (한 페이지)
 ├─ assets/
 │  ├─ css/app.css              # 모바일 우선 · 한지 크림 · pill/라운드 디자인
-│  ├─ js/config.js             # 상품 가격·결제 링크·접근 코드 해시 (배포 전 설정)
+│  ├─ js/config.js             # ★ 런칭 전에 고치는 유일한 파일 (상품 3개)
 │  ├─ js/i18n.js               # EN/KO UI 사전 + 화면 적용
 │  ├─ js/zodiac.js             # 12지신 일러스트 — 일지 동물 × 일간 오행 5색 = 60종
 │  ├─ js/saju.js               # 만세력 엔진 + 대운 + 도화
@@ -39,7 +39,7 @@ saju/
 │  ├─ img/spouse/              # 미래 배우자 초상 20종 (오행5 × 분위기2 × 남녀2, 512×640 WebP)
 │  ├─ fonts/                   # Fraunces(Latin) + Noto Serif KR 한자 서브셋(동봉, 오프라인용)
 │  └─ og.png                   # OG 이미지 1200×630
-├─ tests/                      # 로컬 검증 스크립트 (저장소에는 커밋하지 않음)
+├─ tests/
 │  ├─ chart.test.js            # 만세력 검증 (6,680 assertions)
 │  ├─ compat.test.js           # 궁합 계산·해석 검증
 │  ├─ lifetime.test.js         # 대운·배우자성·도화·평생 연애운 검증
@@ -53,16 +53,19 @@ saju/
 │  ├─ zodiac_recolor.py        # 12지신 → 오행 5색 60종 리컬러 (CIELAB)
 │  ├─ pack_deploy.py           # 배포 zip 생성 + 테스트/찌꺼기 유입 차단
 │  └─ make_og.py               # OG 이미지 재생성
-├─ screenshots/                # 로컬 검증 스크린샷 (저장소에는 커밋하지 않음)
+├─ screenshots/                # 검증 스크린샷
 ├─ _headers                    # Cloudflare Pages / Netlify 보안 헤더
 ├─ robots.txt
-└─ README.md
+├─ docs/
+│  └─ cloudflare-gate-example.js  # (선택) 서버에서 라이선스 검증 후 본문 전달 스켈레톤
+├─ README.md
+└─ LAUNCH_GUIDE.md             # 배포·결제·세금·마케팅
 ```
 
 ## 로컬에서 열기
 
 ```bash
-cd saju
+cd k-saju-web
 python3 -m http.server 8080
 # http://localhost:8080
 ```
@@ -89,6 +92,10 @@ python3 -m http.server 8080
 날짜 자동 포맷, `?q=<script>alert(1)</script>` 같은 URL 페이로드가 무해하게 무시되는지, `javascript:` 결제 링크가
 거부되는지, 그리고 콘솔 에러 0건.
 
+> 주의: 유료 리포트 본문은 정적 번들에 포함되어 있고 접근 코드도 `config.js`에 있습니다. 즉 결제 잠금은
+> “정직한 사용자” 기준입니다. 실제 매출 방어가 필요하면 결제 웹훅 검증 후 서버에서 본문을 내려주는 구조로
+> 옮겨야 합니다(LAUNCH_GUIDE.md 참고).
+
 ## 검증
 
 ```bash
@@ -108,25 +115,42 @@ python3 tests/screenshots.py
 `chart.test.js`는 1900–2050년 사이 1,200개의 생년월일시를 독립 천문 라이브러리(sxtwl)와
 대조하고, 1,813개의 절기 시각과 3개의 공지 기준일을 함께 검사합니다.
 
-## 배포 전 설정 (`assets/js/config.js`)
+## 런칭 전 설정 (`assets/js/config.js`)
 
 | 값 | 설명 |
 |---|---|
-| `siteUrl` | 실제 도메인. 현재 `https://saju4pillars.netlify.app`. 공유 카드 하단·OG 태그에 쓰입니다. |
-| `checkoutUrl` / `unlockCodeHash` | 2027 신년운세($1.99) 결제 URL·접근 코드 해시 |
-| `lifetimeLoveCheckoutUrl` / `lifetimeLoveUnlockHash` | 평생 연애운($1.99) 결제 URL·해시 |
-| `compatCheckoutUrl` / `compatUnlockHash` | 두 사람 궁합($2.99) 결제 URL·해시 |
+| `siteUrl` | 실제 도메인. 현재 `https://saju4pillars.netlify.app`로 설정됨. 공유 카드 하단·OG 태그에 쓰입니다. |
+| `checkoutUrl` | 2027 신년운세($1.99) 결제 URL (https만 허용) |
+| `lifetimeLoveCheckoutUrl` | 평생 연애운($1.99) 결제 URL |
+| `compatCheckoutUrl` | 두 사람 궁합($2.99) 결제 URL |
 | `priceLabel` / `lifetimeLovePriceLabel` / `compatPriceLabel` | 화면에 표시되는 가격. 결제 페이지 가격과 반드시 일치시키세요. |
 
-`config.js`는 **평문 코드를 담지 않습니다.** 구매자에게 줄 코드를 정한 뒤 해시만 넣습니다.
+`config.js`에는 **접근 코드도, 해시도 없습니다.** 잠금 판정은 서버 함수가 합니다.
 
-```bash
-python3 -c "import hashlib;print(hashlib.sha256(b'YOUR-CODE'.encode()).hexdigest())"
-# → unlockCodeHash에 붙여넣기 (코드는 대문자 기준, 입력은 대소문자 무시)
+```
+브라우저  assets/js/reading.js …        무료: 차트·성격·티저·챕터 제목(outline.js)
+서버      netlify/functions/lib/*       유료 12·6·4챕터 전문 (배포 zip에만, GitHub 비공개)
+게이트    netlify/functions/unlock.js   코드/라이선스 검증 → 해당 상품 챕터만 반환
 ```
 
-`KSAJU_CONFIG`는 deep freeze + 읽기 전용 전역이라 콘솔에서 `unlockCodeHash`·`checkoutUrl`을 바꿔도 먹히지 않습니다.
-데모/미리보기 버튼은 없습니다 — 유료 본문은 구매자에게 발송한 접근 코드를 넣어야만 열립니다.
+> 이 **공개 GitHub 저장소에는 무료 사이트만** 있습니다. `netlify/functions/`(유료 본문)는
+> 배포 zip(`k-saju-web-deploy.zip`)으로만 전달되고, 여기 올리면 유료 텍스트가 그대로 읽히기 때문에
+> 의도적으로 제외했습니다. 그래서 이 저장소를 GitHub 연동으로 배포하면 무료 화면까지만 동작합니다.
+
+환경변수는 Netlify에 넣습니다(없으면 503으로 닫힘 — fail-closed):
+
+```bash
+python3 tests/make_unlock_env.py            # 코드 3개 + SHA-256 해시 + 토큰 시크릿 출력
+npx netlify env:set UNLOCK_HASH_SOLO <hash>
+npx netlify env:set UNLOCK_TOKEN_SECRET <random 32+ bytes>
+npx netlify env:set DODO_API_MODE live      # Dodo 라이선스 키를 쓸 때
+```
+
+결제는 **Dodo Payments** 라이선스 키를 권장합니다(구매자별 키 · 활성화 1회 · 만료 없음).
+같은 브라우저에서 다시 열 때는 새 활성화가 아니라 `validate`를 호출하므로 횟수가 중복 차감되지 않습니다.
+
+`KSAJU_CONFIG`는 deep freeze + 읽기 전용 전역이라 콘솔에서 `checkoutUrl`을 바꿔도 먹히지 않습니다.
+데모/미리보기 버튼은 없습니다 — 유료 본문은 서버가 코드를 확인해야만 내려갑니다.
 
 ## 개인정보 — 저장 0건, 전송 0건
 
@@ -134,6 +158,9 @@ python3 -c "import hashlib;print(hashlib.sha256(b'YOUR-CODE'.encode()).hexdigest
   `localStorage`, `sessionStorage`, 쿠키, URL 쿼리스트링 어디에도 저장하지 않습니다.
 - 새로고침·탭 종료 시 입력값과 차트는 즉시 사라집니다. 폼에는 `autocomplete="off"`가 걸려 있고,
   뒤로가기 캐시에서 복원될 때도 입력값을 지웁니다.
+- 유료로 열 때만 계산된 사주(네 기둥·오행 개수·태어난 해)를 `/.netlify/functions/unlock`으로 보냅니다.
+  서버는 그 값을 로그·DB에 남기지 않고 응답 직후 버립니다. 접근 코드는 브라우저에 저장하지 않고,
+  대신 서명된 30일 영수증(`ksaju.gate.*`)과 라이선스 인스턴스 ID만 남습니다.
 - `localStorage`에 남는 값은 세 상품의 언락 플래그(`ksaju.unlock.v1` 등 = `"1"`)와 UI 언어
   (`ksaju.lang` = `en`/`ko`)뿐입니다. 생년월일·시간·성별은 어디에도 없습니다.
 - 결제와 구매자 이메일은 결제 플랫폼(MoR)이 처리합니다.

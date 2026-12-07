@@ -3,11 +3,16 @@
  *
  * The object is deep-frozen and defined as a read-only property, so a visitor
  * cannot flip a switch from the browser console: every property refuses writes
- * and the global itself cannot be replaced. This is a speed bump, not
- * a lock: the page itself runs in the visitor's browser, so anyone who edits the
- * delivered JavaScript can skip any client-side check. Set real prices, keep the
- * paid text out of the public bundle, and see docs/cloudflare-gate-example.js
- * for checking a Polar licence on the server before sending the report.
+ * and the global itself cannot be replaced.
+ *
+ * There is deliberately NO access code and NO hash in this file. The paid
+ * report is built on the server and released by netlify/functions/unlock.js
+ * only after the buyer's code (or Creem / Polar licence key) is verified
+ * against an environment variable that lives in Netlify, not in the bundle.
+ * See LAUNCH_GUIDE.md §3-3 and §3-5 for the exact settings.
+ *
+ * What a visitor can see here: product names, prices and checkout links. All
+ * three of those are meant to be public.
  */
 (function () {
   'use strict';
@@ -24,28 +29,20 @@
     productName: 'The 2027 Fire Goat Report',
 
     // Paste your checkout link here. One line. Works with Polar, Creem,
-    // Gumroad, Paddle, or any hosted payment page.
+    // Gumroad, Paddle, or any hosted payment page. Must be https:// — any
+    // other scheme is refused before it reaches the button.
     // Leave it empty to keep the site in review mode.
     checkoutUrl: '',
-
-    // Access code the buyer receives after payment (see LAUNCH_GUIDE.md §3-3).
-    // Buyers type it on the unlock screen; the comparison hash below is all
-    // this file carries. Generate a new line with:
-    //   python3 -c "import hashlib;print(hashlib.sha256(b'YOUR-CODE'.encode()).hexdigest())"
-    // and give buyers YOUR-CODE (upper case; typing is case-insensitive).
-    unlockCodeHash: '',
 
     // ── Product 2: lifetime love ───────────────────────────────────────────
     lifetimeLovePriceLabel: '$1.99',
     lifetimeLoveProductName: 'The Lifetime Love Report',
     lifetimeLoveCheckoutUrl: '',
-    lifetimeLoveUnlockHash: '',
 
     // ── Product 3: compatibility ───────────────────────────────────────────
     compatPriceLabel: '$2.99',
     compatProductName: 'The Love & Chemistry Saju Report',
     compatCheckoutUrl: '',
-    compatUnlockHash: '',
 
     // ── Copy ───────────────────────────────────────────────────────────────
     freeCta: 'Read my chart — free',

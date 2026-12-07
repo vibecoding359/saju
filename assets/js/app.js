@@ -17,6 +17,7 @@
   var KCard = window.KCard;
   var Zodiac = window.Zodiac;
   var I18n = window.KSajuI18n;
+  var ReportOutline = window.ReportOutline;
 
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
@@ -26,6 +27,22 @@
     love: 'ksaju.love.unlock.v1',
     compat: 'ksaju.compat.unlock.v1',
     lang: 'ksaju.lang',
+    // Receipt tokens issued by the server gate. They are not the access code:
+    // a signed, product-scoped receipt lets a buyer re-open what they paid for
+    // without keeping the code (or the birth data) on the device.
+    gate: {
+      solo: 'ksaju.gate.v1',
+      love: 'ksaju.gate.love.v1',
+      compat: 'ksaju.gate.compat.v1',
+    },
+    // Creem licence instance id, so a reload validates instead of activating
+    // again (each licence allows a single activation).
+    licence: {
+      solo: 'ksaju.licence.v1',
+      love: 'ksaju.licence.love.v1',
+      compat: 'ksaju.licence.compat.v1',
+    },
+    instance: 'ksaju.instance',
   };
 
   var state = {
@@ -44,6 +61,10 @@
     cardBlob: null,
     ratio: 'story',
     unlockTarget: 'solo',
+    // Paid chapters come from the server gate, never from a bundled module.
+    reports: { solo: null, love: null, compat: null },
+    loading: { solo: false, love: false, compat: false },
+    busy: false,
   };
 
   function t(key) { return I18n.get(state.lang, key); }
@@ -596,11 +617,11 @@
 
     state.solo = {
       chart: chart,
-      report: Reading.buildReport(chart, { lang: state.lang }),
       input: { y: dt.y, m: dt.m, d: dt.d, hour: tp[0], minute: tp[1], unknown: unknown, offset: offset, solar: solar },
       gender: state.genderSolo,
-      unlocked: flag(STORE.solo),
+      unlocked: hasAccess('solo'),
     };
+    state.reports.solo = null;
     renderSolo();
     show('solo-result');
     requestAnimationFrame(function () { $('#solo-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -610,7 +631,6 @@
     var s = state.solo;
     if (!s) return;
     var chart = s.chart, inp = s.input;
-    s.report = Reading.buildReport(chart, { lang: state.lang });
     var dm = chart.dayMaster;
     var arch = Reading.archetype(dm.stem, state.lang);
     var teaser = Reading.freeTeaser(chart, state.lang);
@@ -647,9 +667,10 @@
     renderDayMaster(dm, arch, teaser);
     renderNature(arch);
     renderYearTeaser(teaser, dm);
-    renderReport($('#report-body'), s.report, s.unlocked, { freeFirst: true, recap: chart, inp: inp, unlockTarget: 'solo' });
+    renderReport($('#report-body'), state.reports.solo, s.unlocked, { recap: chart, inp: inp, unlockTarget: 'solo' });
     applySoloUnlockUI();
     staggerSections($('#solo-result'));
+    ensureReport('solo');
   }
 
   // Copy that arrives all at once feels mechanical: each block gets a small
@@ -897,12 +918,12 @@
 
     state.love = {
       chart: chart, data: data,
-      report: LifetimeReading.buildReport(data, chart, state.lang),
       teaser: LifetimeReading.freeTeaser(data, chart, state.lang),
       input: { y: dt.y, m: dt.m, d: dt.d, hour: tp[0], minute: tp[1], unknown: unknown, offset: offset, solar: solar },
       gender: state.genderLove,
-      unlocked: flag(STORE.love),
+      unlocked: hasAccess('love'),
     };
+    state.reports.love = null;
     renderLove();
     show('love-result');
     requestAnimationFrame(function () { $('#love-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -912,7 +933,6 @@
     var L = state.love;
     if (!L) return;
     var data = L.data, chart = L.chart, inp = L.input;
-    L.report = LifetimeReading.buildReport(data, chart, state.lang);
     L.teaser = LifetimeReading.freeTeaser(data, chart, state.lang);
     var arch = Reading.archetype(chart.dayMaster.stem, state.lang);
     var teaser = L.teaser;
@@ -935,12 +955,13 @@
     $('#love-wave-count').textContent = data.waveCount + (ko() ? '번' : '');
     $('#love-wave-line').textContent = teaser.waveLine;
 
-    renderReport($('#love-report-body'), L.report, L.unlocked, { unlockTarget: 'love' });
+    renderReport($('#love-report-body'), state.reports.love, L.unlocked, { unlockTarget: 'love' });
     $('#love-unlock-bar').hidden = L.unlocked;
     $('#love-unlocked-note').hidden = !L.unlocked;
     $('#love-unlock-btn').textContent = t('unlock.cta') + ' — ' + CFG.lifetimeLovePriceLabel;
     setReportPrice('#love-report', L.unlocked);
     staggerSections($('#love-result'));
+    ensureReport('love');
   }
 
   /* ── Submit: compatibility ──────────────────────────────────────────── */
@@ -987,10 +1008,10 @@
     state.compat = {
       facts: facts,
       teaser: CompatReading.freeTeaser(facts, state.lang),
-      report: CompatReading.buildReport(facts, state.lang),
       a: a, b: b,
-      unlocked: flag(STORE.compat),
+      unlocked: hasAccess('compat'),
     };
+    state.reports.compat = null;
     renderCompat();
     show('compat-result');
     requestAnimationFrame(function () { $('#compat-result').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -1001,7 +1022,6 @@
     if (!c) return;
     var f = c.facts;
     c.teaser = CompatReading.freeTeaser(f, state.lang);
-    c.report = CompatReading.buildReport(f, state.lang);
     var teaser = c.teaser;
     var archA = Reading.archetype(f.a.stem, state.lang);
     var archB = Reading.archetype(f.b.stem, state.lang);
@@ -1034,12 +1054,13 @@
     $('#compat-see-hook').textContent = teaser.seeYouHook;
     $('#compat-see-teaser').textContent = teaser.seeYouRest || teaser.seeYouTeaser;
 
-    renderReport($('#compat-report-body'), c.report, c.unlocked, { unlockTarget: 'compat' });
+    renderReport($('#compat-report-body'), state.reports.compat, c.unlocked, { unlockTarget: 'compat' });
     $('#compat-unlock-bar').hidden = c.unlocked;
     $('#compat-unlocked-note').hidden = !c.unlocked;
     $('#compat-unlock-btn').textContent = t('unlock.cta') + ' — ' + CFG.compatPriceLabel;
     setReportPrice('#compat-report', c.unlocked);
     staggerSections($('#compat-result'));
+    ensureReport('compat');
   }
 
   function bandKo(key) {
@@ -1052,12 +1073,22 @@
   /* ── Report renderer ────────────────────────────────────────────────── */
 
   // The locked report used to be twelve identical grey boxes. Now the first
-  // chapter shows its free summary plus two or three real lines blurred behind
-  // frosted glass, and the rest of the book is a contents list you can tap.
+  // chapter shows a short free opening and a line blurred behind frosted glass,
+  // and the rest of the book is a contents list you can tap. Everything shown
+  // here comes from outline.js (titles and one-line descriptions only).
   function renderReport(el, data, unlocked, opts) {
     opts = opts || {};
-    if (!el || !data) return;
-    var items = data.sections || data.chapters || [];
+    if (!el) return;
+    var target = opts.unlockTarget || 'solo';
+    var items = unlocked
+      ? (data ? (data.sections || data.chapters || []) : null)
+      : (ReportOutline ? ReportOutline.list(target, state.lang) : []);
+
+    if (items === null) {
+      el.innerHTML = '<div class="report-loading">' + esc(t('report.loading')) + '</div>';
+      return;
+    }
+
     var html = '';
     var toc = [];
 
@@ -1113,16 +1144,12 @@
 
   function lockedFeature(sec, opts) {
     var html = '<section class="chapter chapter--free" style="--i:0"><h4>' + esc(sec.title) + '</h4>';
-    if (opts.freeFirst) {
-      html += '<p>' + esc(sec.paras[0]) + '</p>';
+    if (sec.sample) {
+      html += '<p>' + esc(sec.sample) + '</p>';
     } else if (sec.preview) {
       html += '<p class="preview">' + esc(sec.preview) + '</p>';
     }
-    var teaser = '';
-    var from = opts.freeFirst ? 1 : 0;
-    for (var i = from; i < (sec.paras || []).length; i++) {
-      if (sec.paras[i] && sec.paras[i].length > 40) { teaser = teaserLines(sec.paras[i]); break; }
-    }
+    var teaser = sec.preview ? teaserLines(sec.preview) : '';
     if (teaser) {
       html += '<div class="teaser" aria-hidden="true"><p>' + esc(teaser) + '</p>' +
         '<span class="teaser-tag">' + lockIcon() + t('lock.inFull') + '</span></div>';
@@ -1184,110 +1211,122 @@
     setReportPrice('#solo-report', s.unlocked);
   }
 
-  /* ── Unlock ─────────────────────────────────────────────────────────── */
+  /* ── Unlock: the server gate ─────────────────────────────────────────────
+   * The paid chapters are not in this bundle. The buyer's code is posted, with
+   * the computed chart, to /.netlify/functions/unlock. That function compares a
+   * SHA-256 digest of the code with a secret kept in Netlify's environment
+   * variables (or validates a Creem / Polar licence key) and only then returns
+   * that product's chapters. Editing this file in DevTools can skip the
+   * request, but there is no paid sentence in the page to reveal — which is the
+   * whole point. The birth date itself is never sent: only the calculated
+   * pillars, element counts and the birth year the decade cycles need.
+   */
+  var GATE_URL = '/.netlify/functions/unlock';
 
   function productInfo(target) {
     if (target === 'love') {
-      return { name: t('product.lifetime'), price: CFG.lifetimeLovePriceLabel, url: CFG.lifetimeLoveCheckoutUrl,
-               hash: CFG.lifetimeLoveUnlockHash, code: CFG.lifetimeLoveUnlockCode };
+      return { name: t('product.lifetime'), price: CFG.lifetimeLovePriceLabel, url: CFG.lifetimeLoveCheckoutUrl };
     }
     if (target === 'compat') {
-      return { name: t('product.compat'), price: CFG.compatPriceLabel, url: CFG.compatCheckoutUrl,
-               hash: CFG.compatUnlockHash, code: CFG.compatUnlockCode };
+      return { name: t('product.compat'), price: CFG.compatPriceLabel, url: CFG.compatCheckoutUrl };
     }
-    return { name: t('product.solo'), price: CFG.priceLabel, url: CFG.checkoutUrl,
-             hash: CFG.unlockCodeHash, code: CFG.unlockCode };
+    return { name: t('product.solo'), price: CFG.priceLabel, url: CFG.checkoutUrl };
   }
 
-  /* ── Access codes ───────────────────────────────────────────────────────
-   * config.js ships only a SHA-256 digest of each code, so viewing the page
-   * source never hands someone the code that unlocks the report. The buyer's
-   * typed code is normalised (trimmed, upper-cased), hashed and compared.
-   * A digest cannot be turned back into the code, but this check still runs in
-   * the visitor's browser: anyone who edits the page itself can skip it. The
-   * real gate is server-side delivery of the paid text (see
-   * docs/cloudflare-gate-example.js).
-   */
-  function hex32(bytes) { return ('00000000' + (bytes >>> 0).toString(16)).slice(-8); }
-
-  function bytesToHex(buf) {
-    var out = '';
-    for (var i = 0; i < buf.length; i++) out += ('0' + buf[i].toString(16)).slice(-2);
-    return out;
+  function localGet(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function localSet(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch (e) {}
   }
 
-  // SHA-256 in plain JS, used only when crypto.subtle is missing (a page opened
-  // from file:// is not a secure context). Same digest, so codes verify either way.
-  function sha256HexFallback(str) {
-    var K = [
-      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
-    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-    function rrot(x, n) { return (x >>> n) | (x << (32 - n)); }
-    var bytes = [], i, c;
-    for (i = 0; i < str.length; i++) {
-      c = str.charCodeAt(i);
-      if (c < 0x80) bytes.push(c);
-      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
-      else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
-    }
-    var bitLen = bytes.length * 8;
-    bytes.push(0x80);
-    while (bytes.length % 64 !== 56) bytes.push(0);
-    bytes.push(0, 0, 0, 0, (bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
-    var w = new Array(64), t;
-    for (var off = 0; off < bytes.length; off += 64) {
-      for (t = 0; t < 16; t++) {
-        w[t] = (bytes[off + t * 4] << 24) | (bytes[off + t * 4 + 1] << 16) |
-               (bytes[off + t * 4 + 2] << 8) | bytes[off + t * 4 + 3];
-      }
-      for (t = 16; t < 64; t++) {
-        var s0 = rrot(w[t - 15], 7) ^ rrot(w[t - 15], 18) ^ (w[t - 15] >>> 3);
-        var s1 = rrot(w[t - 2], 17) ^ rrot(w[t - 2], 19) ^ (w[t - 2] >>> 10);
-        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-      }
-      var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
-      for (t = 0; t < 64; t++) {
-        var S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
-        var ch = (e & f) ^ (~e & g);
-        var t1 = (h + S1 + ch + K[t] + w[t]) | 0;
-        var S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
-        var maj = (a & b) ^ (a & cc) ^ (b & cc);
-        var t2 = (S0 + maj) | 0;
-        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
-      }
-      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
-      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-    }
-    var out = '';
-    for (i = 0; i < 8; i++) out += hex32(H[i]);
-    return out;
+  // A signed receipt from the server, not the access code: re-opening a paid
+  // report after a reload does not put the buyer's code on the device.
+  function gateToken(target) { return localGet(STORE.gate[target]); }
+  function setGateToken(target, token) { localSet(STORE.gate[target], token); }
+  function licenceId(target) { return localGet(STORE.licence[target]); }
+  function setLicenceId(target, id) { localSet(STORE.licence[target], id); }
+  function hasAccess(target) { return flag(STORE[target]) || !!gateToken(target); }
+
+  // A random, non-personal id that names this browser to Creem, so a return
+  // visit validates the existing activation instead of spending another one
+  // (each licence allows a single activation).
+  function instanceName() {
+    var v = localGet(STORE.instance);
+    if (v) return v;
+    v = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(16).slice(2, 10);
+    localSet(STORE.instance, v);
+    return v;
   }
 
-  function sha256Hex(text) {
-    var subtle = (window.crypto && window.crypto.subtle) || null;
-    if (subtle && window.TextEncoder) {
-      return subtle.digest('SHA-256', new TextEncoder().encode(text))
-        .then(function (buf) { return bytesToHex(new Uint8Array(buf)); })
-        .catch(function () { return sha256HexFallback(text); });
-    }
-    return Promise.resolve(sha256HexFallback(text));
+  // Only the chart fields the report builder reads. In particular the birth
+  // date, time and gender stay in this browser.
+  function serverChart(chart) {
+    return {
+      pillars: chart.pillars,
+      dayMaster: chart.dayMaster,
+      elements: chart.elements,
+      tenGods: chart.tenGods,
+      strength: chart.strength,
+      sajuYear: chart.sajuYear,
+      term: chart.term,
+      dayIndex: chart.dayIndex,
+      input: { year: chart.input.year },
+    };
   }
 
-  function verifyCode(val, info) {
-    if (info.hash) {
-      return sha256Hex(val).then(function (h) { return h === String(info.hash).trim().toLowerCase(); });
+  function gateBody(target, extra) {
+    var body = { product: target, lang: state.lang };
+    if (target === 'love' && state.love) {
+      body.chart = serverChart(state.love.chart);
+      body.gender = state.love.gender === 'male' ? 'male' : 'female';
+    } else if (target === 'compat' && state.compat) {
+      body.chart = serverChart(state.compat.a.chart);
+      body.chartB = serverChart(state.compat.b.chart);
+    } else if (state.solo) {
+      body.chart = serverChart(state.solo.chart);
     }
-    // Older config.js files carried the code itself; still honoured so an
-    // existing deployment does not lock buyers out.
-    var code = (info.code || '').trim().toUpperCase();
-    return Promise.resolve(!!code && val === code);
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { if (extra[k]) body[k] = extra[k]; });
+    }
+    return body;
+  }
+
+  function requestReport(target, extra) {
+    return fetch(GATE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(gateBody(target, extra)),
+      cache: 'no-store',
+      credentials: 'same-origin',
+      referrerPolicy: 'no-referrer',
+    }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'server' }; })
+        .then(function (data) { return { status: res.status, data: data || {} }; });
+    });
+  }
+
+  function showGateError(code) {
+    var el = $('#code-error');
+    if (!el) return;
+    if (code === 'license_expired') el.textContent = t('modal.expired');
+    else if (code === 'license_limit') el.textContent = t('modal.limit');
+    else if (code === 'not_configured') el.textContent = t('modal.serverNotConfigured');
+    else if (code === 'server' || code === 'report_failed' || code === 'too_large' ||
+             code === 'license_disabled' || code === 'license_wrong_product') el.textContent = t('modal.serverError');
+    else el.textContent = t('modal.error');
+    el.hidden = false;
+  }
+
+  function entryFor(target) {
+    return target === 'solo' ? state.solo : target === 'love' ? state.love : target === 'compat' ? state.compat : null;
+  }
+
+  function refresh(target) {
+    if (target === 'solo') renderSolo();
+    else if (target === 'love') renderLove();
+    else if (target === 'compat') renderCompat();
   }
 
   function openUnlock(target) {
@@ -1310,7 +1349,8 @@
       link.setAttribute('aria-disabled', 'true');
       link.style.opacity = '.5';
     }
-    $('#code-error').hidden = true;
+    var err = $('#code-error');
+    if (err) { err.hidden = true; err.textContent = t('modal.error'); }
     $('#code-input').value = '';
     $('#unlock-modal').hidden = false;
     setTimeout(function () { $('#code-input').focus(); }, 120);
@@ -1321,41 +1361,82 @@
     var val = (input.value || '').trim().toUpperCase();
     var target = state.unlockTarget;
     if (!val) { $('#code-error').hidden = false; input.focus(); return; }
-    verifyCode(val, productInfo(target)).then(function (ok) {
-      if (ok && state.unlockTarget === target) {
-        $('#code-error').hidden = true;
-        unlock(target);
+    if (state.busy) return;
+    state.busy = true;
+    var btn = $('#code-submit');
+    var label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = t('modal.checking'); }
+    $('#code-error').hidden = true;
+
+    var extra = { code: val, instance: instanceName() };
+    var lid = licenceId(target);
+    if (lid) extra.instanceId = lid;
+
+    requestReport(target, extra).then(function (out) {
+      var data = out.data || {};
+      if (out.status === 200 && data.ok && data.sections) {
+        if (data.token) setGateToken(target, data.token);
+        if (data.licenceInstanceId) setLicenceId(target, data.licenceInstanceId);
+        state.reports[target] = data;
+        if (state.unlockTarget === target) unlock(target);
       } else {
-        $('#code-error').hidden = false;
+        showGateError(data.error || 'server');
         input.focus();
       }
+    }).catch(function () {
+      showGateError('server');
+      input.focus();
+    }).then(function () {
+      state.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label || t('modal.unlock'); }
     });
   }
 
-  // Only ever reached after the access code matched; the flag is the buyer's
-  // receipt for this browser.
+  // Only ever reached after the server accepted the code (or a receipt).
   function unlock(target) {
     try { localStorage.setItem(STORE[target], '1'); } catch (e) {}
-    if (target === 'solo' && state.solo) {
-      state.solo.unlocked = true;
-      renderReport($('#report-body'), state.solo.report, true, { freeFirst: false, recap: state.solo.chart, inp: state.solo.input, unlockTarget: 'solo' });
-      applySoloUnlockUI();
-    } else if (target === 'love' && state.love) {
-      state.love.unlocked = true;
-      renderReport($('#love-report-body'), state.love.report, true, {});
-      $('#love-unlock-bar').hidden = true;
-      $('#love-unlocked-note').hidden = false;
-      setReportPrice('#love-report', true);
-    } else if (target === 'compat' && state.compat) {
-      state.compat.unlocked = true;
-      renderReport($('#compat-report-body'), state.compat.report, true, {});
-      $('#compat-unlock-bar').hidden = true;
-      $('#compat-unlocked-note').hidden = false;
-      setReportPrice('#compat-report', true);
-    }
+    var entry = entryFor(target);
+    if (entry) entry.unlocked = true;
+    refresh(target);
     closeModals();
     var sec = target === 'solo' ? '#solo-report' : target === 'love' ? '#love-report' : '#compat-report';
-    $(sec).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var node = $(sec);
+    if (node) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // A returning buyer: use the receipt token to fetch the report again, so the
+  // code never has to be re-typed (and is never stored on the device).
+  function ensureReport(target) {
+    if (state.reports[target] || state.loading[target]) return;
+    var entry = entryFor(target);
+    if (!entry || !entry.unlocked) return;
+    var token = gateToken(target);
+    if (!token) { dropAccess(target); return; }
+    state.loading[target] = true;
+    refresh(target);
+    requestReport(target, { token: token, instance: instanceName() }).then(function (out) {
+      state.loading[target] = false;
+      var data = out.data || {};
+      if (out.status === 200 && data.ok && data.sections) {
+        state.reports[target] = data;
+        refresh(target);
+      } else {
+        dropAccess(target);
+      }
+    }).catch(function () {
+      state.loading[target] = false;
+      refresh(target);
+    });
+  }
+
+  function dropAccess(target) {
+    state.loading[target] = false;
+    state.reports[target] = null;
+    setGateToken(target, '');
+    try { localStorage.removeItem(STORE[target]); } catch (e) {}
+    var entry = entryFor(target);
+    if (entry) entry.unlocked = false;
+    refresh(target);
   }
 
   function closeModals() {
@@ -1364,14 +1445,15 @@
   }
 
   /**
-   * Only http(s) links are ever placed in an href. A checkout URL pasted into
-   * config.js can therefore never become javascript:, data: or vbscript:.
+   * Only https links are ever placed in an href, so a checkout URL pasted into
+   * config.js can never become javascript:, data:, vbscript: — or a plain-http
+   * page that would leak the buyer's click to the network.
    */
   function isSafeHttpUrl(value) {
     if (!value) return false;
     var url;
     try { url = new URL(String(value), window.location.href); } catch (e) { return false; }
-    return url.protocol === 'https:' || url.protocol === 'http:';
+    return url.protocol === 'https:';
   }
 
   /**

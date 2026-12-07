@@ -3,6 +3,8 @@
 #
 # The font CDNs are the only external origins the page needs: Pretendard from
 # jsDelivr, Noto Serif KR from Google Fonts. Everything else stays on 'self'.
+# connect-src keeps 'self' because the paid report is fetched from
+# /.netlify/functions/unlock on this same origin.
 #
 # frame-ancestors only works as an HTTP header (browsers ignore it in a <meta>
 # CSP), so clickjacking defence lives here, backed up by X-Frame-Options.
@@ -13,16 +15,27 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self' https://gc.zgo.at; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' blob: https://api.polar.sh https://*.goatcounter.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self'; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 /assets/*
   Cache-Control: public, max-age=86400
 
-# config.js is edited at launch (checkout URLs, access-code hashes) and must
-# never be served stale: a cached copy would keep an old checkout link or an old
-# access code for up to a day. Same for the page itself.
+# config.js is edited at launch (checkout links, prices) and must never be
+# served stale. Same for the page itself.
 /assets/js/config.js
   Cache-Control: no-cache, must-revalidate
 
 /index.html
   Cache-Control: no-cache, must-revalidate
+
+# Netlify serves the root from index.html, so /index.html's rule alone does not
+# cover a request for "/". Pin both.
+/
+  Cache-Control: no-cache, must-revalidate
+
+# The report endpoint must never be cached, by us or by anything in front.
+/.netlify/functions/*
+  Cache-Control: no-store
