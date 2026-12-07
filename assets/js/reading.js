@@ -5,10 +5,12 @@
  * itself, so two people with the same chart read the same way.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.Reading = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./josa.js'));
+  else root.Reading = factory(root.Josa);
+})(typeof self !== 'undefined' ? self : this, function (Josa) {
   'use strict';
+
+  var josa = Josa.josa;
 
   var S = {
     year: { hanja: '丁未', stem: 3, branch: 7, name: 'Yin Fire Goat', animal: 'Goat' },
@@ -718,7 +720,7 @@
       id: 'body',
       title: KO.sections.body,
       paras: [arch.body, KO.strength[dm.strength] + ' ' + '오행은 ' + ['목', '화', '토', '금', '수'][strongest] +
-        ' 쪽으로 기울고 ' + ['목', '화', '토', '금', '수'][weakest] + '이 가장 조용합니다. 아래 연습은 그 기준으로 짜여 있습니다.'],
+        ' 쪽으로 기울고 ' + josa(['목', '화', '토', '금', '수'][weakest], '이', '가') + ' 가장 조용합니다. 아래 연습은 그 기준으로 짜여 있습니다.'],
       preview: arch.body.split('. ')[0] + '.'
     });
 

@@ -15,6 +15,9 @@
   var EL_COLORS = ['#6AA36F', '#E97A5E', '#DDB05B', '#B9B2A4', '#5B87AE'];
   var EL_NAMES = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
   var EL_NAMES_KO = ['목', '화', '토', '금', '수'];
+  var Josa = root.Josa;
+  var josa = Josa.josa;
+  var joinKo = Josa.joinKo;
 
   var imgCache = {};
 
@@ -23,10 +26,6 @@
   }
   function kr(size, weight) {
     return font(size, weight || 500, '"Noto Serif KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif');
-  }
-  function objParticle(word) {
-    var code = word.charCodeAt(word.length - 1);
-    return (code - 0xAC00) % 28 === 0 ? '를' : '을';
   }
   function siteHost() {
     var u = (window.KSAJU_CONFIG && window.KSAJU_CONFIG.siteUrl) || 'fourpillars.example';
@@ -646,8 +645,10 @@
       ctx.fillStyle = C.ink;
       ctx.font = isKo ? kr(26, 400) : font(27, 400);
       var idealText = isKo
-        ? '부족한 ' + EL_NAMES_KO[data.ideal.element] + objParticle(EL_NAMES_KO[data.ideal.element]) + ' 가진 사람 — ' +
-          (data.ideal.branches.length ? '일지가 ' + data.ideal.branches.map(function (b) { return b.hanja; }).join(', ') + '인 사람' : '오래 볼수록 편해지는 사람')
+        ? '부족한 ' + josa(EL_NAMES_KO[data.ideal.element], '을', '를') + ' 가진 사람 — ' +
+          (data.ideal.branches.length
+            ? '일지가 ' + joinKo(data.ideal.branches.map(function (b) { return (b.ko || '') + '(' + b.hanja + ')'; })) + '인 사람'
+            : '오래 볼수록 편해지는 사람')
         : 'Someone whose Day Master carries ' + EL_NAMES[data.ideal.element] +
           (data.ideal.branches.length ? ', with a ' + data.ideal.branches.map(function (b) { return b.hanja; }).join(' or ') + ' day branch' : '');
       var iLines = textLines(ctx, idealText, right - left - 30, 2, isKo);

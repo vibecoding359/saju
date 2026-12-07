@@ -20,6 +20,7 @@
   var ELEMENTS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
   var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
   var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var BRANCHES_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
   var HIDDEN = [
     [8], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4],
     [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]
@@ -87,8 +88,8 @@
     var pDay = peachOfRaw(chart.pillars.day.branch);
     var count = branches.filter(function (b) { return b !== null && (b === pYear || b === pDay); }).length;
     return {
-      branch: pYear, branchHanja: BRANCHES[pYear],
-      dayBranch: pDay, dayBranchHanja: BRANCHES[pDay],
+      branch: pYear, branchHanja: BRANCHES[pYear], branchKo: BRANCHES_KO[pYear],
+      dayBranch: pDay, dayBranchHanja: BRANCHES[pDay], dayBranchKo: BRANCHES_KO[pDay],
       present: branches.indexOf(pYear) >= 0 || branches.indexOf(pDay) >= 0,
       count: count
     };
@@ -200,14 +201,14 @@
     for (var b = 0; b < 12; b++) {
       if (b === dayBranch) continue;
       var hit = branchHitWith(dayBranch, b);
-      if (hit.combine) compatible.push({ branch: b, type: 'combine', hanja: BRANCHES[b] });
-      else if (hit.half) compatible.push({ branch: b, type: 'half', hanja: BRANCHES[b] });
+      if (hit.combine) compatible.push({ branch: b, type: 'combine', hanja: BRANCHES[b], ko: BRANCHES_KO[b] });
+      else if (hit.half) compatible.push({ branch: b, type: 'half', hanja: BRANCHES[b], ko: BRANCHES_KO[b] });
     }
     return {
       element: weakest, elementName: ELEMENTS[weakest],
       spouseElement: spouse.element, spouseElementName: spouse.elementName,
       branches: compatible,
-      peachBranch: peachInfo.branch, peachHanja: peachInfo.branchHanja
+      peachBranch: peachInfo.branch, peachHanja: peachInfo.branchHanja, peachKo: peachInfo.branchKo
     };
   }
 

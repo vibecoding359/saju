@@ -7,10 +7,13 @@
  * pair always reads the same way — and nothing personal can leak into copy.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./reading.js'));
-  else root.CompatReading = factory(root.Reading);
-})(typeof self !== 'undefined' ? self : this, function (Reading) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./reading.js'), require('./josa.js'));
+  else root.CompatReading = factory(root.Reading, root.Josa);
+})(typeof self !== 'undefined' ? self : this, function (Reading, Josa) {
   'use strict';
+
+  var josa = Josa.josa;
+  var joinKo = Josa.joinKo;
 
   var ELEMENTS = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
 
@@ -398,8 +401,8 @@
     if (lang === 'ko') {
       var e2 = facts.elements;
       var kc = [];
-      if (e2.fillsForA.length) kc.push('상대의 ' + listWords(e2.fillsForA.map(function (i) { return EL_KO[i]; })) + '이 당신을 채웁니다');
-      if (e2.fillsForB.length) kc.push('당신의 ' + listWords(e2.fillsForB.map(function (i) { return EL_KO[i]; })) + '이 상대를 채웁니다');
+      if (e2.fillsForA.length) kc.push('상대의 ' + josa(joinKo(e2.fillsForA.map(function (i) { return EL_KO[i]; })), '이', '가') + ' 당신을 채웁니다');
+      if (e2.fillsForB.length) kc.push('당신의 ' + josa(joinKo(e2.fillsForB.map(function (i) { return EL_KO[i]; })), '이', '가') + ' 상대를 채웁니다');
       if (e2.sharedExcess.length) kc.push(EL_KO[e2.sharedExcess[0]] + ' 과다 공유');
       if (!kc.length) kc.push('직접적인 오행 교환 없음');
       return kc;
@@ -637,20 +640,11 @@
 
   var EL_KO = ['목', '화', '토', '금', '수'];
 
-  // Korean particles follow the final consonant of the word before them.
-  function josa(word, withFinal, withoutFinal) {
-    var c = String(word).charCodeAt(String(word).length - 1);
-    return word + ((c - 0xAC00) % 28 !== 0 ? withFinal : withoutFinal);
-  }
-  function listKo(arr) {
-    if (!arr.length) return '';
-    if (arr.length === 1) return arr[0];
-    if (arr.length === 2) return josa(arr[0], '과', '와') + ' ' + arr[1];
-    return arr.slice(0, -1).join(', ') + ' 그리고 ' + arr[arr.length - 1];
-  }
+  // Particles (조사) and list conjunctions come from josa.js, which reads the
+  // final consonant of the word it follows: 목이 / 화가, 목과 화, 칠살로.
 
   function dmTextKo(type, ea, eb) {
-    if (type === 'same') return '두 사람 다 ' + EL_KO[ea] + '(이)라서, 같은 기운이 다른 몸에 들어간 셈입니다.';
+    if (type === 'same') return '두 사람 다 ' + josa(EL_KO[ea], '이라서', '라서') + ', 같은 기운이 다른 몸에 들어간 셈입니다.';
     if (type === 'gives') return '당신의 ' + josa(EL_KO[ea], '이', '가') + ' 상대의 ' + josa(EL_KO[eb], '을', '를') + ' 살려 줍니다.';
     if (type === 'receives') return '상대의 ' + josa(EL_KO[eb], '이', '가') + ' 당신의 ' + josa(EL_KO[ea], '을', '를') + ' 살려 줍니다.';
     if (type === 'controls') return '당신의 ' + josa(EL_KO[ea], '이', '가') + ' 상대의 ' + josa(EL_KO[eb], '을', '를') + ' 제어합니다.';
@@ -669,15 +663,15 @@
     var aFill = e.fillsForA.map(function (i) { return EL_KO[i]; });
     var bFill = e.fillsForB.map(function (i) { return EL_KO[i]; });
     lines.push(aLack.length
-      ? josa(listKo(aLack), '이', '가') + ' 얇은 사주이고, 상대는 ' + (bLack.length ? josa(listKo(bLack), '이', '가') + ' 얇습니다.' : '크게 부족한 오행이 없습니다.')
+      ? josa(joinKo(aLack), '이', '가') + ' 얇은 사주이고, 상대는 ' + (bLack.length ? josa(joinKo(bLack), '이', '가') + ' 얇습니다.' : '크게 부족한 오행이 없습니다.')
       : '두 사람 다 크게 부족한 오행이 없습니다.');
     if (aFill.length && bFill.length) {
-      lines.push('서로가 서로의 빈자리를 채웁니다. 상대의 ' + josa(listKo(aFill), '이', '가') + ' 당신의 빈 곳을 메우고, 당신의 ' +
-        josa(listKo(bFill), '이', '가') + ' 상대의 빈 곳을 메웁니다. 이 맞물림이 두 사람의 조용한 엔진입니다.');
+      lines.push('서로가 서로의 빈자리를 채웁니다. 상대의 ' + josa(joinKo(aFill), '이', '가') + ' 당신의 빈 곳을 메우고, 당신의 ' +
+        josa(joinKo(bFill), '이', '가') + ' 상대의 빈 곳을 메웁니다. 이 맞물림이 두 사람의 조용한 엔진입니다.');
     } else if (aFill.length) {
-      lines.push('상대에게는 당신에게 부족한 ' + josa(listKo(aFill), '이', '가') + ' 있습니다. 오래 곁에 있으면 없던 자원을 얻은 듯한 느낌이 듭니다.');
+      lines.push('상대에게는 당신에게 부족한 ' + josa(joinKo(aFill), '이', '가') + ' 있습니다. 오래 곁에 있으면 없던 자원을 얻은 듯한 느낌이 듭니다.');
     } else if (bFill.length) {
-      lines.push('당신에게는 상대에게 부족한 ' + josa(listKo(bFill), '이', '가') + ' 있습니다. 생각보다 당신이 상대를 안정시키고 있습니다.');
+      lines.push('당신에게는 상대에게 부족한 ' + josa(joinKo(bFill), '이', '가') + ' 있습니다. 생각보다 당신이 상대를 안정시키고 있습니다.');
     } else {
       lines.push('두 사주가 서로의 빈자리를 직접 메우지는 않습니다. 부족한 오행은 상대가 알아서 채워 주리라 기대하지 말고, 함께하는 생활에 일부러라도 들여야 합니다.');
     }
@@ -702,7 +696,9 @@
     return {
       title: t.title, badge: t.badge,
       subtitle: dmTextKo(facts.elements.dmRelation.type, facts.a.element, facts.b.element) +
-        (facts.a.polarity === facts.b.polarity ? ' 둘 다 ' + facts.a.polarity + ' 일간.' : ' 한 사람은 음, 한 사람은 양.'),
+        (facts.a.polarity === facts.b.polarity
+          ? ' 둘 다 ' + (facts.a.polarity === 'Yang' ? '양' : '음') + ' 일간.'
+          : ' 한 사람은 음, 한 사람은 양.'),
       archA: archA, archB: archB,
       seeYouHook: view.hook,
       seeYouRest: second,
@@ -728,17 +724,17 @@
   function attractionKo(facts, archA, archB) {
     var st = facts.stem.type;
     var rel = facts.elements.dmRelation.type;
-    var give = rel === 'gives' ? '여기에 오행의 방향이 더해집니다. 당신의 ' + EL_KO[facts.a.element] + '이 상대의 ' + EL_KO[facts.b.element] + '을 살리므로, 당신의 관심이 실제로 영양으로 닿습니다.'
-      : rel === 'receives' ? '오행은 당신 쪽으로 흐릅니다. 상대의 ' + EL_KO[facts.b.element] + '이 당신의 ' + EL_KO[facts.a.element] + '을 살려서, 상대와 있으면 채워지는 느낌이 납니다.'
+    var give = rel === 'gives' ? '여기에 오행의 방향이 더해집니다. 당신의 ' + josa(EL_KO[facts.a.element], '이', '가') + ' 상대의 ' + josa(EL_KO[facts.b.element], '을', '를') + ' 살리므로, 당신의 관심이 실제로 영양으로 닿습니다.'
+      : rel === 'receives' ? '오행은 당신 쪽으로 흐릅니다. 상대의 ' + josa(EL_KO[facts.b.element], '이', '가') + ' 당신의 ' + josa(EL_KO[facts.a.element], '을', '를') + ' 살려서, 상대와 있으면 채워지는 느낌이 납니다.'
       : rel === 'same' ? '같은 오행이 양쪽에 있어 끌리는 것은 대비가 아니라 인식입니다. 다른 몸에서 자기 본능을 봅니다.'
-      : rel === 'controls' ? '오행은 당신의 ' + EL_KO[facts.a.element] + '에서 상대의 ' + EL_KO[facts.b.element] + '으로 향합니다. 관계에서는 영향력으로 읽힙니다. 교정이 아니라 방향으로 쓰세요.'
-      : '오행은 상대의 ' + EL_KO[facts.b.element] + '에서 당신의 ' + EL_KO[facts.a.element] + '으로 향합니다. 그래서 상대의 판단이 누구보다 세게 닿습니다.';
+      : rel === 'controls' ? '오행은 당신의 ' + EL_KO[facts.a.element] + '에서 상대의 ' + josa(EL_KO[facts.b.element], '으로', '로') + ' 향합니다. 관계에서는 영향력으로 읽힙니다. 교정이 아니라 방향으로 쓰세요.'
+      : '오행은 상대의 ' + EL_KO[facts.b.element] + '에서 당신의 ' + josa(EL_KO[facts.a.element], '으로', '로') + ' 향합니다. 그래서 상대의 판단이 누구보다 세게 닿습니다.';
     var core;
     if (st === 'combine') core = '일간의 천간이 합합니다. 고전의 자석입니다. 대화가 길어지고 침묵이 편하고, 어디서 만난 것 같은 작은 느낌이 있습니다. 끌림은 애쓰지 않아도 오고, 일은 새로움이 가라앉은 뒤에 시작됩니다.';
     else if (st === 'clash') core = '천간이 충합니다. 마찰이 화학작용으로 읽히는 조합입니다. 무엇을 원하는지보다 어떻게 말하는지에서 더 자주 부딪힙니다. 끌림은 진짜고 정전기도 진짜입니다. 어느 쪽도 다른 쪽을 취소하지 않습니다.';
     else if (st === 'same') core = '두 일간이 같아 통역 없이 서로의 기본값을 이해합니다. 어디를 누르면 아픈지도 압니다. 끌림은 신비가 아니라 인식이라서, 어떤 사람에게는 편안하고 어떤 사람에게는 답답합니다.';
     else core = '천간이 합하지도 충하지도 않아 끌림은 튀는 것이 아니라 쌓이는 것입니다. 함께한 시간과 유머와 신뢰로 서로에게 매력적이 됩니다. 느리고, 통계적으로 덜 타 버립니다.';
-    return core + ' ' + give + ' ' + archA.name + '과 ' + archB.name + '이 함께 있을 때 다른 사람들이 먼저 알아채는 것은 ' +
+    return core + ' ' + give + ' ' + josa(archA.name, '과', '와') + ' ' + josa(archB.name, '이', '가') + ' 함께 있을 때 다른 사람들이 먼저 알아채는 것은 ' +
       (facts.day.primary && facts.day.primary.type === 'combine' ? '둘이 얼마나 자연스럽게 한 팀처럼 움직이는지입니다.'
         : facts.day.primary && facts.day.primary.type === 'clash' ? '의견이 다를 때도 둘 사이에 얼마나 많은 에너지가 흐르는지입니다.'
         : '두 사람이 서로를 분명히 신경 쓰고 있다는 점입니다.');
@@ -766,7 +762,7 @@
     var ch1 = [];
     ch1.push('궁합은 점수로 재는 것이 아니라, 두 사람이 서로를 어떻게 읽는지의 문제입니다. 당신의 일간은 ' + a.stemHanja + '(' + archA.name + ', ' + EL_KO[a.element] +
       '), 상대는 ' + b.stemHanja + '(' + archB.name + ', ' + EL_KO[b.element] + ')입니다. 상대 일간에서 당신은 ' +
-      facts.tenGod.bSeesA.ko + '(' + facts.tenGod.bSeesA.hanja + ')로 읽힙니다. ' + see.seenBy);
+      facts.tenGod.bSeesA.ko + '(' + facts.tenGod.bSeesA.hanja + ')' + Josa.part(facts.tenGod.bSeesA.ko, '으로', '로') + ' 읽힙니다. ' + see.seenBy);
     ch1.push('반대 독법도 똑같이 중요합니다. 관계는 두 해석이 만나는 일이니까요. 당신 일간에서 상대는 ' + facts.tenGod.aSeesB.ko +
       '(' + facts.tenGod.aSeesB.hanja + ')입니다. ' + read.readThem);
     ch1.push(KO.dayPalace[dayType]);
@@ -816,7 +812,7 @@
     ch4.push(yearMoveKo(catA, catB));
     chapters.push({
       id: 'year', title: KO.chapters.year, paras: ch4,
-      preview: '화염소는 ' + archA.name + '에게 ' + themeA.god + '으로, ' + archB.name + '에게 ' + themeB.god + '으로 옵니다.'
+      preview: '화염소는 ' + archA.name + '에게 ' + josa(themeA.god, '으로', '로') + ', ' + archB.name + '에게 ' + josa(themeB.god, '으로', '로') + ' 옵니다.'
     });
 
     return { chapters: chapters, lang: 'ko' };

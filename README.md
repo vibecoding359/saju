@@ -25,6 +25,7 @@ saju/
 │  ├─ js/i18n.js               # EN/KO UI 사전 + 화면 적용
 │  ├─ js/zodiac.js             # 12지신 일러스트 — 일지 동물 × 일간 오행 5색 = 60종
 │  ├─ js/saju.js               # 만세력 엔진 + 대운 + 도화
+│  ├─ js/josa.js               # 한국어 조사(이/가·은/는·을/를·과/와·으로/로) + 목록 연결
 │  ├─ js/reading.js            # 2027 리포트 데이터 (EN/KO)
 │  ├─ js/compat.js             # 궁합 계산 엔진
 │  ├─ js/compat-reading.js     # 궁합 해석 (EN/KO)
@@ -41,6 +42,7 @@ saju/
 │  ├─ compat.test.js           # 궁합 계산·해석 검증
 │  ├─ lifetime.test.js         # 대운·배우자성·도화·평생 연애운 검증
 │  ├─ content.test.js          # EN/KO 데이터 누락·구조 일치 검증
+│  ├─ josa.test.js             # 한국어 조사·접속사 검증 (오행 단독·2개·3개 이상)
 │  ├─ run_js_tests.py          # 위 JS 테스트를 브라우저(CSP 그대로)에서 실행
 │  ├─ privacy_check.py         # 3모드 저장·전송 0건 검증
 │  ├─ fixtures.json            # sxtwl로 생성한 오라클 데이터

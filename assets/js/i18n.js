@@ -26,9 +26,6 @@
       'hero.lifetimeLede': 'Your chart carries ten-year luck cycles and a spouse star. Read together, they show when love tends to arrive, who fits you, and the pattern you keep repeating.',
       'hero.compatTitle': 'Two charts.<br><em>One honest answer.</em>',
       'hero.compatLede': 'Enter both birth dates — yours and theirs. We read how each Day Master sees the other, where the branches combine or clash, and what the two of you are actually like together.',
-      'hero.trust1': 'No sign-up',
-      'hero.trust2': '100% in-browser',
-      'hero.trust3': 'Free chart, optional report',
 
       'tab.solo': '2027',
       'tab.lifetime': 'Lifetime love',
@@ -68,7 +65,7 @@
       'form.submitSolo': 'Read my chart — free',
       'form.submitLifetime': 'Read my love cycles — free',
       'form.submitCompat': 'Read our compatibility — free',
-      'form.privacy': '<strong>100% in-browser.</strong> Your birth details are never stored or sent to any server.',
+      'form.privacy': 'Your birth details are never stored and never sent to a server.',
       'form.note': 'A traditional reading, offered for reflection. Not advice, not a prediction.',
       'form.errDate': 'Please enter a date of birth.',
       'form.errRange': 'This calculator covers births from 1900 to 2050.',
@@ -188,8 +185,6 @@
 
       'foot.tagline': 'Korean Saju, in English and Korean.',
       'foot.legal': 'Readings are for reflection and entertainment and are not medical, financial, legal or psychological advice.',
-      'foot.privacy': '100% in-browser · nothing stored · nothing sent.',
-      'foot.close': 'Close the tab and your birth details are gone.',
 
       'disclaimer': 'Saju is a traditional Korean reading of birth data, offered here for reflection and enjoyment. It is not medical, financial, legal or psychological advice, and it does not predict the future.'
     },
@@ -210,9 +205,6 @@
       'hero.lifetimeLede': '사주에는 십 년 주기의 대운과 배우자성이 있습니다. 둘을 함께 읽으면 사랑이 들어오는 시기, 잘 맞는 사람, 반복하는 패턴이 보입니다.',
       'hero.compatTitle': '두 개의 사주.<br><em>하나의 솔직한 답.</em>',
       'hero.compatLede': '당신과 상대의 생년월일을 넣어 보세요. 서로의 일간이 상대를 어떻게 보는지, 지지가 합하는지 충하는지, 둘이 함께 있으면 실제로 어떤지 읽습니다.',
-      'hero.trust1': '가입 없음',
-      'hero.trust2': '100% 브라우저 안에서',
-      'hero.trust3': '사주는 무료, 리포트는 선택',
 
       'tab.solo': '2027',
       'tab.lifetime': '평생 연애운',
@@ -252,7 +244,7 @@
       'form.submitSolo': '내 사주 보기 — 무료',
       'form.submitLifetime': '내 연애운 보기 — 무료',
       'form.submitCompat': '우리 궁합 보기 — 무료',
-      'form.privacy': '<strong>100% 브라우저 안에서.</strong> 생년월일과 시각은 저장되지도, 서버로 전송되지도 않습니다.',
+      'form.privacy': '생년월일과 시각은 저장되지 않고, 서버로 전송되지도 않습니다.',
       'form.note': '전통적 풀이이며 성찰을 위한 글입니다. 조언도 예언도 아닙니다.',
       'form.errDate': '생년월일을 입력해 주세요.',
       'form.errRange': '이 계산기는 1900년부터 2050년 출생까지 다룹니다.',
@@ -372,8 +364,6 @@
 
       'foot.tagline': '한국 사주, 영어와 한국어로.',
       'foot.legal': '풀이는 성찰과 재미를 위한 것이며 의학적·재정적·법적·심리적 조언이 아닙니다.',
-      'foot.privacy': '100% 브라우저 안에서 · 아무것도 저장하지 않음 · 아무것도 보내지 않음.',
-      'foot.close': '탭을 닫으면 생년월일은 사라집니다.',
 
       'disclaimer': '사주는 생년월일을 읽는 한국의 전통 풀이이며, 성찰과 즐거움을 위해 제공됩니다. 의학적·재정적·법적·심리적 조언이 아니며 미래를 예측하지 않습니다.'
     }

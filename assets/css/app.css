@@ -236,17 +236,6 @@ html[lang="ko"] .hero h1 em { font-style: normal; }
   max-width: 33rem;
   font-size: 14.5px; line-height: 1.75; color: var(--ink-2);
 }
-.trust {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-  list-style: none; padding: 0; margin: 0 0 22px;
-}
-.trust li {
-  font-size: 10.5px; font-weight: 650; letter-spacing: .03em;
-  padding: 6px 12px; border-radius: 999px;
-  background: rgba(255, 252, 245, .72);
-  border: 1px solid var(--line);
-  color: var(--ink-2);
-}
 
 /* Twelve animals: two rows of six on phones, one row from tablet up. */
 .zodiac-strip {
@@ -1153,7 +1142,6 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .hero::before { left: 46%; width: 92%; height: 76%; }
   .hero h1 { margin-left: 0; margin-right: 0; max-width: 12.5em; font-size: clamp(2.9rem, 4.4vw, 3.6rem); }
   .lede { margin-left: 0; margin-right: 0; font-size: 15px; max-width: 31rem; }
-  .trust { justify-content: flex-start; }
   .zodiac-strip { display: grid; grid-template-columns: repeat(6, 56px); gap: 10px 12px; justify-content: start; margin-top: 8px; }
   .zodiac-strip > span { width: auto; max-width: none; }
   .app-card { margin: 0; max-width: none; padding: 18px 24px 24px; }

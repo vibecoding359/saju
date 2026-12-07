@@ -9,6 +9,7 @@
   var CFG = window.KSAJU_CONFIG;
   var Saju = window.Saju;
   var Reading = window.Reading;
+  var Josa = window.Josa;
   var Compat = window.Compat;
   var CompatReading = window.CompatReading;
   var Lifetime = window.Lifetime;
@@ -97,8 +98,7 @@
   }
   function elName(i) { return ko() ? ['목', '화', '토', '금', '수'][i] : Saju.ELEMENTS[i]; }
   function subj(word) {
-    var code = word.charCodeAt(word.length - 1);
-    return (code - 0xAC00) % 28 === 0 ? '가' : '이';
+    return Josa.part(word, '이', '가');
   }
 
   /* ── Formatting ─────────────────────────────────────────────────────── */

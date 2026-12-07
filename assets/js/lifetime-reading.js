@@ -4,10 +4,13 @@
  * reading.js. No date, name or time is printed.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./reading.js'));
-  else root.LifetimeReading = factory(root.Reading);
-})(typeof self !== 'undefined' ? self : this, function (Reading) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./reading.js'), require('./josa.js'));
+  else root.LifetimeReading = factory(root.Reading, root.Josa);
+})(typeof self !== 'undefined' ? self : this, function (Reading, Josa) {
   'use strict';
+
+  var josa = Josa.josa;
+  var joinKo = Josa.joinKo;
 
   var EL_KO = ['목', '화', '토', '금', '수'];
   var EL_EN = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
@@ -115,6 +118,13 @@
 
   /* ── Free teaser ────────────────────────────────────────────────────── */
 
+  // '유(酉)' — the reading and the hanja together, so a particle after it
+  // follows the spoken syllable (도화 유(酉)가, not 도화 酉이).
+  function peachLabel(p) {
+    if (!p) return '';
+    return (p.branchKo || '') + '(' + (p.branchHanja || '') + ')';
+  }
+
   function freeTeaser(data, chart, lang) {
     var ko = lang === 'ko';
     var arch = Reading.archetype(chart.dayMaster.stem, lang);
@@ -131,12 +141,13 @@
         : data.waveCount + ' strong love windows in this life, the first around age ' + data.firstWave.fromAge + '.';
     }
     var spouseLine = ko
-      ? (spouse.male ? '여성 배우자상' : '남성 배우자상') + '을 보는 별은 ' + spouse.labelKo + '(' + spouse.godKo + ')입니다. ' +
+      ? josa(spouse.male ? '여성 배우자상' : '남성 배우자상', '을', '를') + ' 보는 별은 ' + spouse.labelKo + '(' + spouse.godKo + ')입니다. ' +
         (spouse.count ? '사주에 ' + spouse.count + '번 나오니, 인연이 들어올 문이 여러 개 열려 있습니다.'
           : '사주에 거의 없어서, 좋은 사람을 알아보는 감각을 일부러 길러야 합니다.')
       : 'Read with a ' + (spouse.male ? 'male' : 'female') + ' orientation, your spouse star is the ' + spouse.labelEn + ' (' + spouse.godEn + '), and it appears ' + (spouse.count ? spouse.count + ' time' + (spouse.count > 1 ? 's' : '') : 'barely at all') + '.';
+    var peachName = ko ? peachLabel(data.peach) : '';
     var peachLine = data.peach.present
-      ? (ko ? '도화 ' + data.peach.branchHanja + '이 사주에 있어 사람을 끄는 힘이 기본 장착되어 있습니다.'
+      ? (ko ? josa('도화 ' + peachName, '이', '가') + ' 사주에 있어 사람을 끄는 힘이 기본 장착되어 있습니다.'
         : 'Your chart carries the peach blossom ' + data.peach.branchHanja + ', so the pull is installed at the factory.')
       : (ko ? '도화는 크게 드러나지 않았습니다. 첫눈에 끄는 타입이 아니라, 알수록 매력이 올라가는 쪽입니다.'
         : 'The peach blossom is not prominent, so you are the kind who becomes attractive rather than arrives attractive.');
@@ -149,7 +160,7 @@
       waveLine: waveLine,
       waveCount: data.waveCount,
       chips: [
-        spouse.labelEn + ' ×' + spouse.count,
+        (ko ? spouse.labelKo : spouse.labelEn) + ' ×' + spouse.count,
         (ko ? '도화 ' : 'Peach ') + data.peach.branchHanja,
         (data.daewoon.forward ? (ko ? '대운 순행' : 'Forward cycles') : (ko ? '대운 역행' : 'Backward cycles'))
       ]
@@ -216,7 +227,7 @@
     /* 2. Love style */
     var style = [
       {
-        ko: '당신은 ' + arch.keywords[0] + ' · ' + arch.keywords[1] + ' · ' + arch.keywords[2] + '으로 사랑합니다. ' + arch.love,
+        ko: '당신은 ' + arch.keywords[0] + ' · ' + arch.keywords[1] + ' · ' + arch.keywords[2] + Josa.part(arch.keywords[2], '으로', '로') + ' 사랑합니다. ' + arch.love,
         en: 'You love as ' + arch.keywords[0] + ', ' + arch.keywords[1] + ', ' + arch.keywords[2] + '. ' + arch.love
       },
       {
@@ -234,16 +245,16 @@
 
     /* 3. Who fits you */
     var ideal = data.ideal;
-    var compatible = ideal.branches.map(function (b) { return b.hanja; });
+    var compatible = ideal.branches.map(function (b) { return (b.ko || '') + '(' + b.hanja + ')'; });
     var paras2 = [];
     if (ko) {
       paras2.push('잘 맞는 사람은 "성격이 좋은 사람"이 아니라, 당신의 사주가 비어 있는 곳을 채워 주는 사람입니다. ' +
         '당신에게 가장 얇은 기운은 ' + EL_KO[ideal.element] + '입니다. 일간이 ' + EL_KO[ideal.element] + '인 사람과 있으면 없던 안정이 생깁니다. ' +
         '한편 먼저 끌리는 사람은 배우자성이 가리키는 ' + EL_KO[ideal.spouseElement] + ' 쪽입니다. 끌림과 궁합은 다른 문제입니다.');
       if (compatible.length) {
-        paras2.push('배우자 자리인 일지로 보면 ' + compatible.join(', ') + '의 사람이 편합니다. ' +
+        paras2.push('배우자 자리인 일지로 보면 ' + joinKo(compatible) + '의 사람이 편합니다. ' +
           '이 지지의 사람과는 설명하지 않아도 통하는 부분이 생기고, 싸워도 돌아오는 길이 짧습니다. ' +
-          '여기에 도화 ' + ideal.peachHanja + '를 가진 사람이라면 첫 끌림이 크게 시작될 수 있습니다.');
+          '여기에 도화 ' + josa(peachLabel({ branchKo: ideal.peachKo, branchHanja: ideal.peachHanja }), '을', '를') + ' 가진 사람이라면 첫 끌림이 크게 시작될 수 있습니다.');
       } else {
         paras2.push('일지와 직접 합하는 지지가 많지 않아, 궁합은 첫눈보다 쌓이는 쪽에서 옵니다. 오래 볼수록 편해지는 사람이 맞습니다.');
       }
@@ -303,7 +314,7 @@
       tips.push('연애운은 기다린다고 오지 않습니다. 사주가 가리키는 문 앞에 서 있으려면 세 가지를 준비하세요.');
       tips.push('첫째, 부족한 ' + EL_KO[ideal.element] + '의 기운을 일상에 들이세요. ' + ELEMENT_TIP_KO[ideal.element]);
       tips.push('둘째, 강한 구간이 오기 전에 내 조건을 정리해 두세요. ' + (data.firstWave ? data.firstWave.fromAge + '세 무렵' : '앞으로 몇 년 안') + '에 문이 열리면 그때 판단할 것이 아니라, 지금 기준을 적어 두어야 흔들리지 않습니다.');
-      tips.push('셋째, 도화 ' + data.peach.branchHanja + '를 살리세요. ' + (data.peach.present
+      tips.push('셋째, 도화 ' + josa(peachLabel(data.peach), '을', '를') + ' 살리세요. ' + (data.peach.present
         ? '이미 끄는 힘이 있는 사주이니, 새로운 자리에 나가는 것만으로 충분합니다.'
         : '도화가 약하게 드러났습니다. 모임, 전시, 낯선 취미처럼 사람을 만나는 자리를 일부러 만들어 보세요.'));
       tips.push('마지막으로 기억하세요. 사주는 누가 들어오는지를 정하지 않고, 어떤 문이 열려 있는지만 알려 줍니다. 문 앞에서 서성일지 들어갈지는 당신의 몫입니다.');
@@ -447,7 +458,7 @@
     var look, job, character, summary, chips;
     if (ko) {
       look = '외모와 분위기 — ' + LOOK_BASE_KO[group] + ' 배우자성의 기운이 ' + CAT_NAME_KO[el] + ' 쪽이라 ' + LOOK_EL_KO[el] +
-        ' 그리고 ' + MOOD_NAME_KO[mood] + ' 쪽으로 그렸습니다.';
+        ' ' + MOOD_NAME_KO[mood] + ' 분위기로 그렸습니다.';
       job = '직업과 일 스타일 — ' + JOB_KO[el] + ' 일을 대하는 태도는 ' + (mood === 'soft'
         ? '사람을 먼저 챙기고 분위기를 맞추는 쪽입니다. 직장에서도 없으면 굴러가지 않는 사람 소리를 듣습니다.'
         : '기준과 속도가 분명한 쪽입니다. 결정을 미루지 않아 신뢰를 얻고, 대신 답답한 조직에서는 답이 나오기 전에 움직입니다.');
