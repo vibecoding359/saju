@@ -15,6 +15,7 @@
   var Lifetime = window.Lifetime;
   var LifetimeReading = window.LifetimeReading;
   var KCard = window.KCard;
+  var Viral = window.Viral;
   var Zodiac = window.Zodiac;
   var I18n = window.KSajuI18n;
   var ReportOutline = window.ReportOutline;
@@ -59,6 +60,7 @@
     person: { date: '', time: '12:00', unknown: false, tz: 'auto', gender: 'unspecified' },
     cardType: 'solo',
     cardBlob: null,
+    hook: null,
     ratio: 'story',
     unlockTarget: 'solo',
     // Paid chapters come from the server gate, never from a bundled module.
@@ -361,6 +363,7 @@
     $('#share-card-btn').addEventListener('click', function () { openShare('solo'); });
     $('#love-share-btn').addEventListener('click', function () { openShare('love'); });
     $('#compat-share-btn').addEventListener('click', function () { openShare('compat'); });
+    $('#hook-save-btn').addEventListener('click', function () { openShare('hook'); });
     $('#download-card').addEventListener('click', downloadCard);
     $('#native-share').addEventListener('click', nativeShare);
     $$('.ratio-toggle .seg').forEach(function (b) {
@@ -666,6 +669,7 @@
     renderElements(chart);
     renderDayMaster(dm, arch, teaser);
     renderNature(arch);
+    renderHook(chart);
     renderYearTeaser(teaser, dm);
     renderReport($('#report-body'), state.reports.solo, s.unlocked, { recap: chart, inp: inp, unlockTarget: 'solo' });
     applySoloUnlockUI();
@@ -677,7 +681,7 @@
   // delay so the eye is led down the page.
   function staggerSections(root) {
     if (!root) return;
-    var nodes = $$('.result-head, .chart-col > *, .reading-col > *', root);
+    var nodes = $$('.result-head, .hook, .chart-col > *, .reading-col > *', root);
     nodes.forEach(function (n, i) { n.style.setProperty('--i', Math.min(i, 10)); });
   }
 
@@ -881,6 +885,36 @@
     $('#nature-text').textContent = arch.personality;
     $('#nature-strengths').innerHTML = (arch.strengths || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     $('#nature-shadow').textContent = arch.shadow;
+  }
+
+  /* ── Free viral hook: rarity, lucky colour, saju BGM ────────────────── */
+
+  // The chart is in memory already; this adds the shareable one-liner at the
+  // top of the free result. Nothing is stored and nothing leaves the page.
+  function renderHook(chart) {
+    if (!Viral || !chart) return;
+    var h = Viral.hook(chart, state.lang);
+    state.hook = h;
+
+    $('#hook-badge').textContent = h.rarity.label;
+    $('#hook-title').textContent = h.archetype.title;
+    $('#hook-tier').textContent = ko()
+      ? h.rarity.tier + ' · ' + h.pillar.ko + '(' + h.pillar.hanja + ') · ' + h.pillar.animal
+      : h.rarity.tier + ' · ' + h.pillar.hanja + ' ' + h.pillar.roman + ' · ' + h.pillar.animal;
+    $('#hook-traits').innerHTML = h.rarity.traits.map(function (x) {
+      return '<li>' + esc(x) + '</li>';
+    }).join('');
+
+    $('#hook-swatch').style.background = h.color.hex;
+    $('#hook-color-name').textContent = h.color.name;
+    $('#hook-hex').textContent = String(h.color.hex).toUpperCase();
+    $('#hook-why').textContent = h.color.why;
+
+    $('#hook-genre').textContent = h.bgm.genre;
+    $('#hook-bpm').textContent = h.bgm.tempo;
+    $('#hook-track').textContent = h.bgm.track;
+    $('#hook-vibe').textContent = h.bgm.vibe + ' · ' + h.bgm.when;
+    $('#hook-section').style.setProperty('--hook-el', h.color.hex);
   }
 
   function renderYearTeaser(teaser, dm) {
@@ -1479,8 +1513,12 @@
   function openShare(type) {
     state.cardType = type;
     var compat = type === 'compat';
-    $('#share-title').textContent = t(compat ? 'share.compatTitle' : 'share.title');
-    $('#share-lede').textContent = t(compat ? 'share.compatLede' : 'share.lede');
+    var hook = type === 'hook';
+    $('#share-title').textContent = t(compat ? 'share.compatTitle' : hook ? 'share.hookTitle' : 'share.title');
+    $('#share-lede').textContent = t(compat ? 'share.compatLede' : hook ? 'share.hookLede' : 'share.lede');
+    // The hook card is a story card by design; there is no 1:1 version.
+    var ratioBox = $('.ratio-toggle');
+    if (ratioBox) ratioBox.hidden = hook;
     $('#share-modal').hidden = false;
     paintCard();
   }
@@ -1488,7 +1526,9 @@
   function paintCard() {
     var opts = { ratio: state.ratio, lang: state.lang };
     var job;
-    if (state.cardType === 'compat' && state.compat) {
+    if (state.cardType === 'hook' && state.hook && state.solo) {
+      job = KCard.renderHook(state.hook, state.solo.chart, opts);
+    } else if (state.cardType === 'compat' && state.compat) {
       job = KCard.renderCompat(state.compat.facts, state.compat.teaser, opts);
     } else if (state.cardType === 'love' && state.love) {
       job = KCard.renderLove(state.love.data, state.love.chart, state.love.teaser, opts);
@@ -1515,10 +1555,12 @@
 
   function downloadCard() {
     if (!state.cardBlob) return;
-    var base = state.cardType === 'compat' ? 'k-saju-compatibility' : state.cardType === 'love' ? 'k-saju-love' : 'k-saju-2027';
+    var base = state.cardType === 'compat' ? 'k-saju-compatibility'
+      : state.cardType === 'love' ? 'k-saju-love'
+        : state.cardType === 'hook' ? 'k-saju-hook' : 'k-saju-2027';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(state.cardBlob);
-    a.download = base + '-' + state.ratio + '.png';
+    a.download = base + '-' + (state.cardType === 'hook' ? 'story' : state.ratio) + '.png';
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1529,7 +1571,8 @@
     var file = new File([state.cardBlob], 'k-saju.png', { type: 'image/png' });
     var title = state.cardType === 'compat' ? (ko() ? '우리 궁합 카드' : 'Our K-Saju compatibility card')
       : state.cardType === 'love' ? (ko() ? '내 평생 연애운 카드' : 'My lifetime love card')
-        : (ko() ? '내 2027 사주 카드' : 'My 2027 K-Saju card');
+        : state.cardType === 'hook' ? (ko() ? '내 사주 별명 카드' : 'My K-Saju nickname card')
+          : (ko() ? '내 2027 사주 카드' : 'My 2027 K-Saju card');
     navigator.share({
       files: [file],
       title: title,

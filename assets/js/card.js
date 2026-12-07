@@ -685,6 +685,172 @@
     return cv;
   }
 
+  /* ── Free viral hook card: rarity · lucky colour · saju BGM ──────────── */
+
+  /**
+   * The 9:16 story card for the free hook. Prints the day pillar, the rarity
+   * badge, the lucky colour and the BGM mood — never the birth date or time.
+   */
+  function renderHook(hook, chart, lang, img) {
+    var isKo = lang === 'ko';
+    var W = 1080, H = 1920, pad = 54;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    drawFrame(ctx, W, H, pad);
+    var left = pad + 54, right = W - pad - 54, cx = W / 2;
+
+    // Brand row
+    ctx.fillStyle = C.ink;
+    ctx.textAlign = 'left';
+    ctx.font = font(21, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    spaced(ctx, 'FOUR PILLARS', left, pad + 74, 6);
+    ctx.fillStyle = C.muted;
+    ctx.font = font(18, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+    spaced(ctx, isKo ? '한국 사주' : 'K-SAJU', right, pad + 74, 4, 'right');
+
+    // Rarity badge
+    var badge = String(hook.rarity.label).toUpperCase();
+    ctx.font = font(30, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    var bw = ctx.measureText(badge).width + 64;
+    var by = pad + 112;
+    ctx.fillStyle = C.redDeep;
+    roundRect(ctx, cx - bw / 2, by, bw, 62, 31);
+    ctx.fill();
+    ctx.fillStyle = C.cream;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badge, cx, by + 33);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = C.muted;
+    ctx.font = font(17, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    spaced(ctx, String(hook.rarity.tier).toUpperCase(), cx, by + 102, 5, 'center');
+
+    // Archetype title
+    var y = by + 214;
+    ctx.fillStyle = C.ink;
+    ctx.textAlign = 'center';
+    ctx.font = isKo ? kr(88, 500) : font(88, 500);
+    var titleLines = textLines(ctx, hook.archetype.title, right - left, 2, isKo);
+    var lh = isKo ? 104 : 100;
+    titleLines.forEach(function (l, i) { ctx.fillText(l, cx, y + i * lh); });
+    y += (titleLines.length - 1) * lh + 62;
+
+    // Day pillar, without any birth data
+    ctx.fillStyle = C.redDeep;
+    ctx.font = isKo ? kr(26, 500) : font(26, 500);
+    var sub = isKo
+      ? hook.pillar.ko + '(' + hook.pillar.hanja + ') · ' + hook.pillar.animal
+      : hook.pillar.hanja + ' ' + hook.pillar.roman + ' · ' + hook.pillar.animal;
+    ctx.fillText(sub, cx, y);
+    y += 34;
+
+    // What made the chart rare
+    ctx.font = isKo ? kr(20, 500) : font(20, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+    var chips = hook.rarity.traits.slice();
+    function chipsWidth(list) {
+      var w = 0;
+      list.forEach(function (c, i) { w += ctx.measureText(c).width + 40 + (i ? 12 : 0); });
+      return w;
+    }
+    while (chips.length > 1 && chipsWidth(chips) > right - left) chips.pop();
+    if (chips.length) {
+      var totalW = chipsWidth(chips);
+      var chipX = cx - totalW / 2;
+      chips.forEach(function (c, i) {
+        var w = ctx.measureText(c).width + 40;
+        ctx.fillStyle = i === 0 ? hexA(EL_COLORS[1], .16) : (i === 1 ? hexA(EL_COLORS[2], .20) : hexA(EL_COLORS[4], .14));
+        roundRect(ctx, chipX, y, w, 40, 20);
+        ctx.fill();
+        ctx.fillStyle = C.ink;
+        ctx.textAlign = 'center';
+        ctx.fillText(c, chipX + w / 2, y + 27);
+        chipX += w + 12;
+      });
+      y += 46;
+    }
+
+    // The animal, in the day master's element palette
+    var discSize = 340;
+    var discCy = y + 34 + discSize / 2;
+    if (img) animalDisc(ctx, img, cx, discCy, discSize, EL_COLORS[chart.dayMaster.element]);
+    y = discCy + discSize / 2 + 40;
+
+    // Lucky colour
+    var blockTop = Math.max(y, 960);
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(left, blockTop); ctx.lineTo(right, blockTop); ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.muted;
+    ctx.font = font(16, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    spaced(ctx, isKo ? '럭키 컬러' : 'LUCKY COLOUR', left, blockTop + 50, 4);
+
+    var swx = left + 62, swy = blockTop + 146, swr = 62;
+    ctx.beginPath(); ctx.arc(swx, swy, swr, 0, Math.PI * 2);
+    ctx.fillStyle = hook.color.hex;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(59,50,40,.18)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(swx, swy, swr - 9, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.45)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = C.ink;
+    ctx.font = isKo ? kr(48, 500) : font(48, 500);
+    ctx.fillText(hook.color.name, left + 160, blockTop + 154);
+    ctx.fillStyle = C.muted;
+    ctx.font = font(24, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+    ctx.fillText(String(hook.color.hex).toUpperCase(), left + 160, blockTop + 196);
+
+    ctx.fillStyle = C.ink;
+    ctx.font = isKo ? kr(27, 400) : font(28, 400);
+    var whyLines = textLines(ctx, hook.color.why, right - left, 3, isKo);
+    var whyY = swy + swr + 52;
+    whyLines.forEach(function (l, i) { ctx.fillText(l, left, whyY + i * 40); });
+
+    // Saju BGM
+    var btop = Math.max(whyY + whyLines.length * 40 + 44, 1390);
+    ctx.strokeStyle = C.line;
+    ctx.beginPath(); ctx.moveTo(left, btop); ctx.lineTo(right, btop); ctx.stroke();
+
+    ctx.fillStyle = C.muted;
+    ctx.font = font(16, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    spaced(ctx, isKo ? '사주 BGM' : 'SAJU BGM', left, btop + 50, 4);
+
+    ctx.fillStyle = C.ink;
+    ctx.textAlign = 'left';
+    ctx.font = isKo ? kr(44, 500) : font(44, 500);
+    ctx.fillText(hook.bgm.genre, left, btop + 112);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.redDeep;
+    ctx.font = font(26, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    ctx.fillText(hook.bgm.tempo, right, btop + 112);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink;
+    ctx.font = isKo ? kr(30, 400) : font(31, 400);
+    textLines(ctx, hook.bgm.track, right - left, 1, isKo).forEach(function (l) {
+      ctx.fillText(l, left, btop + 168);
+    });
+
+    ctx.fillStyle = C.muted;
+    ctx.font = isKo ? kr(25, 400) : font(26, 400);
+    var vibeLine = hook.bgm.vibe + (isKo ? ' · ' : ' — ') + hook.bgm.when;
+    textLines(ctx, vibeLine, right - left, 2, isKo).forEach(function (l, i) {
+      ctx.fillText(l, left, btop + 220 + i * 38);
+    });
+
+    footer(ctx, W, H, pad,
+      isKo ? '별명 · 럭키 컬러 · 사주 BGM' : 'archetype · lucky colour · saju bgm',
+      siteHost());
+    return cv;
+  }
+
   /* ── Public ─────────────────────────────────────────────────────────── */
 
   function render(chart, reading, opts) {
@@ -717,6 +883,15 @@
     });
   }
 
+  function renderHookCard(hook, chart, opts) {
+    opts = opts || {};
+    return ensureFonts().then(function () {
+      return loadZodiac(chart.pillars.day.branch, chart.dayMaster.element);
+    }).then(function (img) {
+      return renderHook(hook, chart, opts.lang || 'en', img);
+    });
+  }
+
   function blob(canvas) {
     return new Promise(function (resolve, reject) {
       canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error('canvas.toBlob failed')); }, 'image/png');
@@ -727,6 +902,7 @@
     render: render,
     renderCompat: renderCompatCard,
     renderLove: renderLoveCard,
+    renderHook: renderHookCard,
     blob: blob
   };
 })(window);

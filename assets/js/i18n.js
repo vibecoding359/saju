@@ -119,6 +119,14 @@
       'share.square': 'Post 1:1',
       'share.compatTitle': 'Made for two.',
       'share.compatLede': 'Both animals, the chemistry score and the one line that describes you. No birth dates printed.',
+      'share.hookTitle': 'Your story card.',
+      'share.hookLede': 'Rarity, lucky colour and saju BGM on one 1080 × 1920 card. No birth date is printed — only your day pillar.',
+
+      'hook.eyebrow': 'Free · saju nickname',
+      'hook.color': 'Lucky colour',
+      'hook.bgm': 'Saju BGM',
+      'hook.save': 'Save the 9:16 story card',
+      'hook.fine': 'A playful K-Saju archetype rarity, not a population statistic. Your birth date never appears on the card.',
 
       'modal.eyebrow': 'One-time purchase',
       'modal.lede': 'Pay once, get an access code, and the full report opens on this page. The code is checked on our server — this browser only keeps a receipt, never your birth date, and nothing is stored about you until you unlock.',
@@ -304,6 +312,14 @@
       'share.square': '게시물 1:1',
       'share.compatTitle': '둘을 위한 카드.',
       'share.compatLede': '두 사람의 동물, 궁합 점수, 그리고 한 줄. 생년월일은 인쇄되지 않습니다.',
+      'share.hookTitle': '내 스토리 카드.',
+      'share.hookLede': '희귀도·럭키 컬러·사주 BGM을 1080 × 1920 한 장에. 생년월일은 찍히지 않고 일주만 담깁니다.',
+
+      'hook.eyebrow': '무료 · 사주 별명',
+      'hook.color': '럭키 컬러',
+      'hook.bgm': '사주 BGM',
+      'hook.save': '9:16 스토리 카드 저장',
+      'hook.fine': '사주 별명 놀이용 희귀도예요. 인구 통계가 아니고, 카드에는 생년월일이 찍히지 않습니다.',
 
       'modal.eyebrow': '1회 결제',
       'modal.lede': '한 번 결제하고 접근 코드를 받으면 이 페이지에서 전체 리포트가 열립니다. 코드는 서버에서 확인하고, 이 브라우저에는 영수증만 남습니다 — 생년월일은 저장하지 않으며, 열기 전까지 아무것도 저장되지 않습니다.',

@@ -505,6 +505,98 @@ html[lang="ko"] .result-title { line-height: 1.28; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .result-actions .btn { min-height: 44px; font-size: 12px; padding: 0 15px; flex: 0 1 auto; white-space: nowrap; }
 
+/* ── Free viral hook: rarity · lucky colour · saju BGM ────────────────── */
+
+.hook {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 20px;
+  padding: 20px 18px 18px;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(233, 122, 94, .16), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(199, 154, 63, .16), transparent 60%),
+    linear-gradient(160deg, #FFFCF5, #FBF0DC);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: var(--shadow-soft), 0 0 0 1px rgba(59, 50, 40, .05);
+  animation: rise .55s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.hook::after {
+  content: ''; position: absolute; right: -72px; top: -84px; width: 220px; height: 220px;
+  border: 1px solid rgba(233, 122, 94, .18); border-radius: 50%; pointer-events: none;
+}
+.hook-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hook-badge {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--coral-deep);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 10px 18px -14px rgba(201, 80, 47, .95);
+  white-space: nowrap;
+}
+.hook-title {
+  position: relative;
+  margin: 12px 0 4px;
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.026em;
+}
+html[lang="ko"] .hook-title { font-size: clamp(1.4rem, 6.4vw, 1.85rem); line-height: 1.26; }
+.hook-tier {
+  position: relative;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+}
+html[lang="ko"] .hook-tier { letter-spacing: .02em; text-transform: none; font-size: 11px; }
+.hook-traits { position: relative; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 10px 0 0; padding: 0; }
+.hook-traits li {
+  font-size: 10.5px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+  background: rgba(59, 50, 40, .06); color: var(--ink-2);
+}
+.hook-grid { position: relative; display: grid; gap: 10px; margin-top: 16px; }
+.hook-block {
+  background: rgba(255, 255, 255, .58);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 13px 13px;
+}
+.hook-label {
+  margin: 0 0 9px;
+  font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.hook-color { display: flex; align-items: center; gap: 12px; }
+.hook-swatch {
+  flex: none; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--hook-el, var(--coral));
+  box-shadow: inset 0 0 0 1px rgba(59, 50, 40, .14), 0 10px 18px -14px rgba(0, 0, 0, .6);
+}
+.hook-color-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.hook-color-copy strong { font-family: var(--serif); font-size: 16.5px; font-weight: 500; line-height: 1.25; }
+.hook-color-copy code { font-family: var(--sans); font-size: 10.5px; letter-spacing: .08em; color: var(--muted); }
+.hook-why { margin: 10px 0 0; font-size: 12px; line-height: 1.62; color: var(--ink-2); }
+.hook-genre { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; }
+.hook-genre strong { font-family: var(--serif); font-size: 16.5px; font-weight: 500; line-height: 1.25; }
+.hook-bpm {
+  flex: none; padding: 3px 8px; border-radius: 999px;
+  background: rgba(233, 122, 94, .13); color: var(--coral-deep);
+  font-size: 9.5px; font-weight: 800; letter-spacing: .05em; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hook-track { margin: 8px 0 0; font-size: 12.5px; font-weight: 650; color: var(--ink); line-height: 1.45; }
+.hook-vibe { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+.hook-save { width: 100%; margin-top: 14px; }
+.hook-fine { margin: 10px 2px 0; font-size: 10px; line-height: 1.55; color: var(--muted); text-align: center; }
+
 .result-grid { display: block; }
 
 /* Zodiac row — the animal sits in a ring the colour of the day master's element */
@@ -1118,6 +1210,8 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .report-head { flex-direction: row; justify-content: space-between; align-items: flex-start; }
   .report-price { flex-direction: column; align-items: flex-end; gap: 2px; }
   .nature-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .hook-grid { grid-template-columns: 1fr 1fr; }
+  .hook { padding: 24px 22px 20px; }
   .share-actions .btn { flex: 1 1 40%; }
   .ratio-toggle { flex: 0 0 auto; }
   .chapters { grid-template-columns: 1fr 1fr; }
@@ -1177,6 +1271,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   .reading-col .report { margin-top: 0; }
   .reading-col .nature-panel { margin-bottom: 12px; }
   .reading-col .disclaimer { margin-top: 14px; }
+  .hook { padding: 26px 28px 22px; }
   .pillar-hanja { font-size: 42px; }
   .pillar-roman { font-size: 10.5px; }
 
