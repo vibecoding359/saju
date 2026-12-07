@@ -1299,7 +1299,7 @@ html[lang="ko"] .inside-copy h2 em { font-style: normal; }
   html, body { background: #fff !important; color: #111; }
   body::after, .grain, .topbar, .hero, .how, .inside, .site-foot,
   .result-actions, .unlock-bar, .unlocked-note, .locked, .lock-badge, .toc, .toc-label,
-  .teaser, .modal, .app-card, .zodiac-row, .stat-row, .result-head::after,
+  .teaser, .modal, .app-card, .zodiac-row, .stat-row, .result-head::after, .hook,
   .shensha-bar .shensha-tag.is-none { display: none !important; }
   .shell { max-width: none; padding: 0; margin: 0; }
   .result {
