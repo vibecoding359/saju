@@ -240,7 +240,6 @@
    * needs an outlet) or 'support' (a delicate one needs a root).
    */
   function luckyColor(chart) {
-    var scores = chart.elements.scores;
     var dm = chart.dayMaster.element;
     var strength = chart.dayMaster.strength;
     var needs, reason;
