@@ -305,6 +305,15 @@
         <h3 class="hook-title" id="hook-title">—</h3>
         <p class="hook-tier" id="hook-tier"></p>
         <ul class="hook-traits" id="hook-traits"></ul>
+        <div class="hook-flower" id="hook-flower">
+          <p class="hook-label" data-i18n="hook.flower"></p>
+          <p class="hook-flower-top">
+            <strong class="hook-flower-name" id="hook-flower-name">—</strong>
+            <span class="hook-flower-season" id="hook-flower-season"></span>
+          </p>
+          <p class="hook-flower-line" id="hook-flower-line"></p>
+          <p class="hook-flower-when" id="hook-flower-when"></p>
+        </div>
         <div class="hook-grid">
           <div class="hook-block">
             <p class="hook-label" data-i18n="hook.color"></p>
@@ -320,10 +329,26 @@
           <div class="hook-block">
             <p class="hook-label" data-i18n="hook.bgm"></p>
             <p class="hook-genre"><strong id="hook-genre">—</strong><span class="hook-bpm" id="hook-bpm"></span></p>
-            <p class="hook-track" id="hook-track">—</p>
+            <div class="hook-picks">
+              <p class="hook-pick hook-pick--kpop">
+                <span class="hook-tag" data-i18n="hook.kpop"></span>
+                <span class="hook-track" id="hook-track">—</span>
+              </p>
+              <p class="hook-pick hook-pick--mood">
+                <span class="hook-tag" data-i18n="hook.mood"></span>
+                <span class="hook-mood-track" id="hook-mood-track">—</span>
+              </p>
+            </div>
             <p class="hook-vibe" id="hook-vibe"></p>
           </div>
         </div>
+        <figure class="hook-scene" id="hook-scene">
+          <img id="hook-scene-img" alt="" loading="lazy" decoding="async" />
+          <figcaption class="hook-scene-caption">
+            <span class="hook-scene-label" data-i18n="hook.scene"></span>
+            <span id="hook-scene-caption"></span>
+          </figcaption>
+        </figure>
         <button class="btn btn-primary hook-save" id="hook-save-btn" type="button">
           <span data-i18n="hook.save"></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>

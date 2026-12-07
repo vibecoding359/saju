@@ -913,7 +913,18 @@
     $('#hook-genre').textContent = h.bgm.genre;
     $('#hook-bpm').textContent = h.bgm.tempo;
     $('#hook-track').textContent = h.bgm.track;
+    $('#hook-mood-track').textContent = h.bgm.moodTrack;
     $('#hook-vibe').textContent = h.bgm.vibe + ' · ' + h.bgm.when;
+    $('#hook-flower-name').textContent = h.flower.name;
+    $('#hook-flower-season').textContent = ko()
+      ? h.flower.season + '에 피는 꽃'
+      : 'blooms in ' + h.flower.season;
+    $('#hook-flower-line').textContent = h.flower.line;
+    $('#hook-flower-when').textContent = h.flower.when;
+    var sceneImg = $('#hook-scene-img');
+    sceneImg.src = h.scene.src;
+    sceneImg.alt = h.scene.caption;
+    $('#hook-scene-caption').textContent = h.scene.caption;
     $('#hook-section').style.setProperty('--hook-el', h.color.hex);
   }
 

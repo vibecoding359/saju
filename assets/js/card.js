@@ -51,6 +51,19 @@
       img.src = (window.Zodiac ? window.Zodiac.src(branch, element) : '');
     });
   }
+  var sceneCache = {};
+  function loadScene(element) {
+    var s = (root.Viral && root.Viral.SCENE) ? root.Viral.SCENE[element] : null;
+    if (!s) return Promise.resolve(null);
+    if (sceneCache[s.key] !== undefined) return Promise.resolve(sceneCache[s.key]);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { sceneCache[s.key] = img; resolve(img); };
+      img.onerror = function () { sceneCache[s.key] = null; resolve(null); };
+      img.src = s.src;
+    });
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -115,9 +128,31 @@
     return isKo ? wrapChar(ctx, text, maxWidth, maxLines) : wrap(ctx, text, maxWidth, maxLines);
   }
 
-  function drawFrame(ctx, W, H, pad, accent) {
+  // A Korean landscape wash, drawn FIRST and faintly, with a cream scrim over
+  // it: the animal, the swatch and every line of type sit on top at full
+  // opacity, so the scene is texture and colour, never a foreground.
+  function drawScene(ctx, W, H, img) {
+    if (!img) return;
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    var s = Math.max(W / iw, H / ih);
+    var w = iw * s, h = ih * s;
+    ctx.save();
+    ctx.globalAlpha = 0.26;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.restore();
+    var g = ctx.createRadialGradient(W / 2, H * 0.5, W * 0.08, W / 2, H * 0.5, H * 0.6);
+    g.addColorStop(0, 'rgba(251,243,230,.90)');
+    g.addColorStop(.55, 'rgba(251,243,230,.72)');
+    g.addColorStop(1, 'rgba(251,243,230,.48)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawFrame(ctx, W, H, pad, accent, bg) {
     ctx.fillStyle = C.cream;
     ctx.fillRect(0, 0, W, H);
+    drawScene(ctx, W, H, bg);
     var g = ctx.createRadialGradient(W * 0.85, -H * 0.05, 30, W * 0.85, -H * 0.05, H * 0.8);
     g.addColorStop(0, 'rgba(233,122,94,.14)');
     g.addColorStop(1, 'rgba(233,122,94,0)');
@@ -185,8 +220,7 @@
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
   }
 
-  function footer(ctx, W, H, pad, left, right) {
-    var left0 = pad + 54, right0 = W - pad - 54;
+  function footer(ctx, W, H, pad, left, right) {    var left0 = pad + 54, right0 = W - pad - 54;
     var fy = H - pad - 96;
     ctx.strokeStyle = C.line;
     ctx.lineWidth = 1;
@@ -691,13 +725,13 @@
    * The 9:16 story card for the free hook. Prints the day pillar, the rarity
    * badge, the lucky colour and the BGM mood — never the birth date or time.
    */
-  function renderHook(hook, chart, lang, img) {
+  function renderHook(hook, chart, lang, img, bg) {
     var isKo = lang === 'ko';
     var W = 1080, H = 1920, pad = 54;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
-    drawFrame(ctx, W, H, pad);
+    drawFrame(ctx, W, H, pad, undefined, bg);
     var left = pad + 54, right = W - pad - 54, cx = W / 2;
 
     // Brand row
@@ -727,13 +761,19 @@
     ctx.font = font(17, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
     spaced(ctx, String(hook.rarity.tier).toUpperCase(), cx, by + 102, 5, 'center');
 
-    // Archetype title
-    var y = by + 214;
+    // Archetype title — one line if it can be, shrinking before it wraps, so
+    // the blocks underneath keep the same height on every card.
+    var y = by + 196;
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'center';
-    ctx.font = isKo ? kr(88, 500) : font(88, 500);
+    var tSize = 84;
+    for (;;) {
+      ctx.font = isKo ? kr(tSize, 500) : font(tSize, 500);
+      if (tSize <= 56 || ctx.measureText(hook.archetype.title).width <= right - left - 8) break;
+      tSize -= 4;
+    }
     var titleLines = textLines(ctx, hook.archetype.title, right - left, 2, isKo);
-    var lh = isKo ? 104 : 100;
+    var lh = isKo ? tSize + 16 : tSize + 12;
     titleLines.forEach(function (l, i) { ctx.fillText(l, cx, y + i * lh); });
     y += (titleLines.length - 1) * lh + 62;
 
@@ -772,81 +812,131 @@
     }
 
     // The animal, in the day master's element palette
-    var discSize = 340;
-    var discCy = y + 34 + discSize / 2;
+    var discSize = titleLines.length > 1 ? 220 : 280;
+    var discCy = y + 26 + discSize / 2;
     if (img) animalDisc(ctx, img, cx, discCy, discSize, EL_COLORS[chart.dayMaster.element]);
-    y = discCy + discSize / 2 + 40;
+    y = discCy + discSize / 2 + 24;
 
-    // Lucky colour
-    var blockTop = Math.max(y, 960);
-    ctx.strokeStyle = C.line;
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(left, blockTop); ctx.lineTo(right, blockTop); ctx.stroke();
+    function divider(at) {
+      ctx.strokeStyle = C.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(left, at); ctx.lineTo(right, at); ctx.stroke();
+    }
+    function sectionLabel(text, at) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = C.muted;
+      ctx.font = font(16, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+      spaced(ctx, text, left, at, 4);
+    }
+
+    /* ── Saju flower ── */
+    var fTop = Math.max(y, 846);
+    divider(fTop);
+    sectionLabel(isKo ? '사주 꽃' : 'SAJU FLOWER', fTop + 46);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = C.muted;
-    ctx.font = font(16, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
-    spaced(ctx, isKo ? '럭키 컬러' : 'LUCKY COLOUR', left, blockTop + 50, 4);
+    ctx.fillStyle = C.ink;
+    ctx.font = isKo ? kr(46, 500) : font(46, 500);
+    ctx.fillText(hook.flower.name, left, fTop + 104);
+    var nameW = ctx.measureText(hook.flower.name).width;
 
-    var swx = left + 62, swy = blockTop + 146, swr = 62;
+    // the season it really blooms in, as a chip beside the name
+    var seasonText = isKo ? hook.flower.season + '에 피는 꽃' : 'blooms in ' + hook.flower.season;
+    ctx.font = isKo ? kr(20, 500) : font(20, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+    var chipW = ctx.measureText(seasonText).width + 32;
+    var chipX = Math.min(left + nameW + 20, right - chipW);
+    ctx.fillStyle = hexA(EL_COLORS[1], .18);
+    roundRect(ctx, chipX, fTop + 72, chipW, 38, 19);
+    ctx.fill();
+    ctx.fillStyle = C.redDeep;
+    ctx.textAlign = 'center';
+    ctx.fillText(seasonText, chipX + chipW / 2, fTop + 98);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = C.ink;
+    ctx.font = isKo ? kr(26, 400) : font(26, 400);
+    textLines(ctx, hook.flower.line, right - left, 2, isKo).forEach(function (l, i) {
+      ctx.fillText(l, left, fTop + 152 + i * 36);
+    });
+
+    ctx.fillStyle = C.muted;
+    ctx.font = isKo ? kr(22, 400) : font(22, 400);
+    ctx.fillText(hook.flower.when, left, fTop + 240);
+
+    /* ── Lucky colour ── */
+    var cTop = fTop + 272;
+    divider(cTop);
+    sectionLabel(isKo ? '럭키 컬러' : 'LUCKY COLOUR', cTop + 46);
+
+    var swx = left + 54, swy = cTop + 138, swr = 54;
     ctx.beginPath(); ctx.arc(swx, swy, swr, 0, Math.PI * 2);
     ctx.fillStyle = hook.color.hex;
     ctx.fill();
     ctx.strokeStyle = 'rgba(59,50,40,.18)';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.beginPath(); ctx.arc(swx, swy, swr - 9, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(swx, swy, swr - 8, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255,255,255,.45)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = C.ink;
-    ctx.font = isKo ? kr(48, 500) : font(48, 500);
-    ctx.fillText(hook.color.name, left + 160, blockTop + 154);
+    ctx.font = isKo ? kr(42, 500) : font(42, 500);
+    ctx.fillText(hook.color.name, left + 142, cTop + 130);
     ctx.fillStyle = C.muted;
-    ctx.font = font(24, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
-    ctx.fillText(String(hook.color.hex).toUpperCase(), left + 160, blockTop + 196);
+    ctx.font = font(22, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+    ctx.fillText(String(hook.color.hex).toUpperCase(), left + 142, cTop + 166);
 
     ctx.fillStyle = C.ink;
-    ctx.font = isKo ? kr(27, 400) : font(28, 400);
-    var whyLines = textLines(ctx, hook.color.why, right - left, 3, isKo);
-    var whyY = swy + swr + 52;
-    whyLines.forEach(function (l, i) { ctx.fillText(l, left, whyY + i * 40); });
-
-    // Saju BGM
-    var btop = Math.max(whyY + whyLines.length * 40 + 44, 1390);
-    ctx.strokeStyle = C.line;
-    ctx.beginPath(); ctx.moveTo(left, btop); ctx.lineTo(right, btop); ctx.stroke();
-
-    ctx.fillStyle = C.muted;
-    ctx.font = font(16, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
-    spaced(ctx, isKo ? '사주 BGM' : 'SAJU BGM', left, btop + 50, 4);
-
-    ctx.fillStyle = C.ink;
-    ctx.textAlign = 'left';
-    ctx.font = isKo ? kr(44, 500) : font(44, 500);
-    ctx.fillText(hook.bgm.genre, left, btop + 112);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = C.redDeep;
-    ctx.font = font(26, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
-    ctx.fillText(hook.bgm.tempo, right, btop + 112);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = C.ink;
-    ctx.font = isKo ? kr(30, 400) : font(31, 400);
-    textLines(ctx, hook.bgm.track, right - left, 1, isKo).forEach(function (l) {
-      ctx.fillText(l, left, btop + 168);
+    ctx.font = isKo ? kr(25, 400) : font(25, 400);
+    textLines(ctx, hook.color.why, right - left, 2, isKo).forEach(function (l, i) {
+      ctx.fillText(l, left, cTop + 218 + i * 34);
     });
 
+    /* ── Saju BGM: the K-POP pick and the instrumental mood ── */
+    var bTop = cTop + 292;
+    divider(bTop);
+    sectionLabel(isKo ? '사주 BGM' : 'SAJU BGM', bTop + 46);
+
+    ctx.fillStyle = C.ink;
+    ctx.textAlign = 'left';
+    ctx.font = isKo ? kr(40, 500) : font(40, 500);
+    ctx.fillText(hook.bgm.genre, left, bTop + 104);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = C.redDeep;
+    ctx.font = font(24, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
+    ctx.fillText(hook.bgm.tempo, right, bTop + 104);
+
+    function pickRow(tag, text, at, strong) {
+      ctx.textAlign = 'left';
+      ctx.font = font(16, 800, '-apple-system, "Segoe UI", Arial, sans-serif');
+      var tw = ctx.measureText(tag).width + 26;
+      ctx.fillStyle = strong ? hexA(EL_COLORS[1], .20) : 'rgba(59,50,40,.08)';
+      roundRect(ctx, left, at - 26, tw, 38, 8);
+      ctx.fill();
+      ctx.fillStyle = strong ? C.redDeep : C.muted;
+      ctx.textAlign = 'center';
+      ctx.fillText(tag, left + tw / 2, at + 1);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = strong ? C.ink : 'rgba(59,50,40,.78)';
+      ctx.font = isKo ? kr(28, strong ? 500 : 400) : font(28, strong ? 500 : 400);
+      textLines(ctx, text, right - (left + tw + 18), 1, isKo).forEach(function (l) {
+        ctx.fillText(l, left + tw + 18, at + 1);
+      });
+    }
+    pickRow(isKo ? 'K-POP' : 'K-POP', hook.bgm.track, bTop + 162, true);
+    pickRow(isKo ? '무드' : 'MOOD', hook.bgm.moodTrack, bTop + 214, false);
+
+    ctx.textAlign = 'left';
     ctx.fillStyle = C.muted;
-    ctx.font = isKo ? kr(25, 400) : font(26, 400);
+    ctx.font = isKo ? kr(23, 400) : font(23, 400);
     var vibeLine = hook.bgm.vibe + (isKo ? ' · ' : ' — ') + hook.bgm.when;
     textLines(ctx, vibeLine, right - left, 2, isKo).forEach(function (l, i) {
-      ctx.fillText(l, left, btop + 220 + i * 38);
+      ctx.fillText(l, left, bTop + 268 + i * 34);
     });
 
     footer(ctx, W, H, pad,
-      isKo ? '별명 · 럭키 컬러 · 사주 BGM' : 'archetype · lucky colour · saju bgm',
+      isKo ? '별명 · 꽃 · 럭키 컬러 · 사주 BGM' : 'archetype · flower · lucky colour · saju bgm',
       siteHost());
     return cv;
   }
@@ -886,9 +976,12 @@
   function renderHookCard(hook, chart, opts) {
     opts = opts || {};
     return ensureFonts().then(function () {
-      return loadZodiac(chart.pillars.day.branch, chart.dayMaster.element);
-    }).then(function (img) {
-      return renderHook(hook, chart, opts.lang || 'en', img);
+      return Promise.all([
+        loadZodiac(chart.pillars.day.branch, chart.dayMaster.element),
+        loadScene(hook.color.element)
+      ]);
+    }).then(function (loaded) {
+      return renderHook(hook, chart, opts.lang || 'en', loaded[0], loaded[1]);
     });
   }
 

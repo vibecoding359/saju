@@ -125,6 +125,10 @@
       'hook.eyebrow': 'Free · saju nickname',
       'hook.color': 'Lucky colour',
       'hook.bgm': 'Saju BGM',
+      'hook.flower': 'Saju flower',
+      'hook.kpop': 'K-POP',
+      'hook.mood': 'Mood',
+      'hook.scene': 'The scene for this chart',
       'hook.save': 'Save the 9:16 story card',
       'hook.fine': 'A playful K-Saju archetype rarity, not a population statistic. Your birth date never appears on the card.',
 
@@ -318,6 +322,10 @@
       'hook.eyebrow': '무료 · 사주 별명',
       'hook.color': '럭키 컬러',
       'hook.bgm': '사주 BGM',
+      'hook.flower': '사주 꽃',
+      'hook.kpop': 'K-POP',
+      'hook.mood': '무드',
+      'hook.scene': '이 사주에 어울리는 풍경',
       'hook.save': '9:16 스토리 카드 저장',
       'hook.fine': '사주 별명 놀이용 희귀도예요. 인구 통계가 아니고, 카드에는 생년월일이 찍히지 않습니다.',
 

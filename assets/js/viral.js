@@ -13,8 +13,12 @@
  *  2. Lucky colour — the element the chart actually needs (용신/보완 오행):
  *     a strong Day Master drains into output/wealth, a delicate one borrows
  *     resource/same element, a balanced one fills its thinnest element.
- *  3. Saju BGM — a mood per day stem, tempo from the balancing element, and a
- *     time-of-day from the day branch. Plain text only: no API, no link.
+ *  3. Saju BGM — a K-POP pick and the instrumental mood it sits on, one mood
+ *     per day stem, tempo drawn from the chart's dominant element, and a
+ *     time-of-day from the day branch. Plain text only: no API, no link, no
+ *     playback.
+ *  4. Saju flower — one real flower per day stem, with the season it actually
+ *     blooms in, compared against the season the chart was born into.
  *
  * UMD, no dependencies, so the same file loads in the browser and in the
  * Node/browser test runner.
@@ -89,38 +93,130 @@
     { en: 'under the late stars', ko: '늦은 밤 별 아래' }
   ];
 
-  // What each day stem sounds like. One curated track per stem, plain text.
+  // What each day stem sounds like. One K-POP pick and the instrumental mood
+  // it sits on per stem, plain text. `bpm` is the K-POP pick's own tempo, so the
+  // printed tempo stays close to the track that is named.
   var STEM_MOOD = [
-    { en: 'Open-road folk', ko: '들길의 포크', bpm: 96,
+    { en: 'Cinematic K-pop', ko: '시네마틱 케이팝', bpm: 107,
       vibe: { en: 'wide and unhurried, a horizon in the mix', ko: '넓고 서두르지 않는, 지평선이 들리는 소리' },
-      track: 'Holocene — Bon Iver' },
-    { en: 'Lo-fi jazz', ko: '로파이 재즈', bpm: 84,
+      track: { en: 'Spring Day — BTS', ko: '봄날 — 방탄소년단' },
+      moodTrack: 'Holocene — Bon Iver' },
+    { en: 'Rainy K-R&B', ko: '비 오는 날의 알앤비', bpm: 79,
       vibe: { en: 'soft edges, a window seat, rain on the glass', ko: '부드러운 모서리, 창가 자리, 유리창에 내리는 비' },
-      track: 'Sunset Lover — Petit Biscuit' },
-    { en: 'Sunlit disco-pop', ko: '햇살 디스코팝', bpm: 118,
+      track: { en: 'You, Clouds, Rain — Heize', ko: '비도 오고 그래서 — 헤이즈' },
+      moodTrack: 'Sunset Lover — Petit Biscuit' },
+    { en: 'Bright dance-pop', ko: '밝은 댄스팝', bpm: 115,
       vibe: { en: 'bright and social, made to be played out loud', ko: '밝고 사교적인, 크게 틀기 좋은' },
-      track: 'Levitating — Dua Lipa' },
-    { en: 'Candlelit R&B', ko: '촛불 아래의 알앤비', bpm: 72,
+      track: { en: 'Spicy — aespa', ko: 'Spicy — 에스파' },
+      moodTrack: 'Levitating — Dua Lipa' },
+    { en: 'Candlelit K-R&B', ko: '촛불 알앤비', bpm: 61,
       vibe: { en: 'close and warm, a little private', ko: '가깝고 따뜻한, 조금은 사적인' },
-      track: 'Through the Night — IU (밤편지)' },
-    { en: 'Slow blues', ko: '느린 블루스', bpm: 78,
+      track: { en: 'Bambi — Baekhyun', ko: 'Bambi — 백현' },
+      moodTrack: 'Through the Night — IU' },
+    { en: 'K-rock ballad', ko: '케이록 발라드', bpm: 84,
       vibe: { en: 'heavy and steady, one foot on the ground', ko: '묵직하고 꾸준한, 한 발은 땅에' },
-      track: "Ain't No Sunshine — Bill Withers" },
-    { en: 'Pastoral piano', ko: '들판의 피아노', bpm: 88,
+      track: { en: 'You Were Beautiful — DAY6', ko: '예뻤어 — DAY6' },
+      moodTrack: "Ain't No Sunshine — Bill Withers" },
+    { en: 'Warm acoustic pop', ko: '따뜻한 어쿠스틱 팝', bpm: 116,
       vibe: { en: 'gentle and practical, morning light on a table', ko: '다정하고 실용적인, 식탁 위 아침 햇살' },
-      track: 'River Flows in You — Yiruma' },
-    { en: 'Sharp synthwave', ko: '날 선 신스웨이브', bpm: 108,
+      track: { en: 'Last Goodbye — AKMU', ko: '오랜 날 오랜 밤 — 악동뮤지션' },
+      moodTrack: 'River Flows in You — Yiruma' },
+    { en: 'Sharp synth-pop', ko: '날 선 신스팝', bpm: 107,
       vibe: { en: 'clean edges, night driving, headlights', ko: '깔끔한 모서리, 밤 드라이브, 헤드라이트' },
-      track: 'Blinding Lights — The Weeknd' },
-    { en: 'Minimal piano', ko: '미니멀 피아노', bpm: 92,
+      track: { en: 'INVU — Taeyeon', ko: 'INVU — 태연' },
+      moodTrack: 'Blinding Lights — The Weeknd' },
+    { en: 'Minimal K-R&B', ko: '미니멀 알앤비', bpm: 100,
       vibe: { en: 'precise and quiet, one note at a time', ko: '정교하고 조용한, 한 음씩' },
-      track: 'Experience — Ludovico Einaudi' },
-    { en: 'Ambient ocean', ko: '바다 같은 앰비언트', bpm: 104,
+      track: { en: 'Square (2017) — Yerin Baek', ko: 'Square (2017) — 백예린' },
+      moodTrack: 'Experience — Ludovico Einaudi' },
+    { en: 'Dreamy K-pop', ko: '몽환적인 케이팝', bpm: 100,
       vibe: { en: 'deep and wide, a slow tide, no hurry', ko: '깊고 넓은, 느린 조수, 서두름 없음' },
-      track: 'An Ending (Ascent) — Brian Eno' },
-    { en: 'Rainy lo-fi', ko: '비 오는 날의 로파이', bpm: 68,
+      track: { en: 'Hype Boy — NewJeans', ko: 'Hype Boy — 뉴진스' },
+      moodTrack: 'An Ending (Ascent) — Brian Eno' },
+    { en: 'Hushed K-R&B', ko: '조용한 알앤비', bpm: 88,
       vibe: { en: 'hushed and blue, a room with the lights low', ko: '낮게 가라앉은 푸른, 불 끈 방' },
-      track: 'Rainy Days — V' }
+      track: { en: 'Still With You — Jung Kook', ko: 'Still With You — 정국' },
+      moodTrack: 'Rainy Days — V' }
+  ];
+
+  // One real flower per day stem. `season` is the season it actually blooms in,
+  // compared below with the season the chart was born into. Counts run
+  // spring 0, summer 1, autumn 2, winter 3.
+  var SEASON = [
+    { en: 'spring', ko: '봄' },
+    { en: 'summer', ko: '여름' },
+    { en: 'autumn', ko: '가을' },
+    { en: 'winter', ko: '겨울' }
+  ];
+  // 子丑 winter, 寅卯辰 spring, 巳午未 summer, 申酉戌 autumn
+  var BRANCH_SEASON = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
+
+  var FLOWER = [
+    { en: 'White Magnolia', ko: '백목련', season: 0,
+      line: {
+        en: 'White magnolia lifts its cups on a bare branch: it grows straight first and worries about leaves later.',
+        ko: '잎이 나오기 전 맨가지 끝에서 흰 꽃잎을 하늘로 곧추 세웁니다. 먼저 곧게 자라고, 잎은 나중에 답니다.'
+      } },
+    { en: 'Lily of the Valley', ko: '은방울꽃', season: 0,
+      line: {
+        en: 'Lily of the valley bows its small bells in the shade, soft and low, quietly taking the whole patch.',
+        ko: '그늘 아래에서 작은 종을 숙이고 피어납니다. 낮고 부드럽게, 어느새 자리를 가득 채웁니다.'
+      } },
+    { en: 'Sunflower', ko: '해바라기', season: 1,
+      line: {
+        en: 'A sunflower turns its whole face to the sun and never apologises for how big it blooms.',
+        ko: '해를 향해 얼굴 전체를 돌립니다. 크게 피어난 것을 미안해하지 않습니다.'
+      } },
+    { en: 'Red Camellia', ko: '동백꽃', season: 3,
+      line: {
+        en: 'Camellia keeps one red coal burning through the cold, then lets the whole flower fall instead of fading.',
+        ko: '추운 계절 내내 붉은 불씨 하나를 지킵니다. 시들지 않고, 꽃째로 툭 떨어집니다.'
+      } },
+    { en: 'Royal Azalea', ko: '진달래', season: 0,
+      line: {
+        en: 'Royal azalea turns a bare mountain pink in a single week: steady ground that suddenly shows its heart.',
+        ko: '민둥산을 일주일 만에 분홍으로 덮습니다. 묵직한 땅이 갑자기 마음을 드러내는 셈입니다.'
+      } },
+    { en: 'Hydrangea', ko: '수국', season: 1,
+      line: {
+        en: 'Hydrangea takes its colour from the soil it is planted in: quiet earth, quietly changing everything.',
+        ko: '심긴 흙에 따라 색이 달라집니다. 조용한 땅이 조용히 모든 것을 바꿉니다.'
+      } },
+    { en: 'Chrysanthemum', ko: '국화', season: 2,
+      line: {
+        en: 'Chrysanthemum opens when the frost arrives, every petal a clean line drawn in cold air.',
+        ko: '서리가 내려야 피어납니다. 꽃잎 하나하나가 찬 공기에 그은 또렷한 선입니다.'
+      } },
+    { en: 'Plum Blossom', ko: '매화', season: 3,
+      line: {
+        en: 'Plum blossom is winter\u2019s smallest jewel, set on a bare branch before anyone expects colour.',
+        ko: '겨울이 품은 가장 작은 보석입니다. 아무도 색을 기대하지 않을 때 맨가지에 먼저 맺힙니다.'
+      } },
+    { en: 'Lotus', ko: '연꽃', season: 1,
+      line: {
+        en: 'Lotus rises out of deep, still water and opens without carrying the mud up with it.',
+        ko: '깊고 고요한 물에서 올라와, 진흙을 묻히지 않은 채 피어납니다.'
+      } },
+    { en: 'Narcissus', ko: '수선화', season: 3,
+      line: {
+        en: 'Narcissus blooms in the coldest water: a small white light that never asks the sun for permission.',
+        ko: '가장 찬 물에서 피어납니다. 해의 허락 없이 켜지는 작은 흰빛입니다.'
+      } }
+  ];
+
+  // A Korean landscape wash per element, shown as the scene for a chart. The
+  // element the chart is short of (its lucky colour) decides which one.
+  var SCENE = [
+    { key: 'wood', src: 'assets/img/landscape/wood.webp',
+      caption: { en: 'Bamboo grove in the spring mist', ko: '봄 안개 낀 대나무 숲' } },
+    { key: 'fire', src: 'assets/img/landscape/fire.webp',
+      caption: { en: 'Camellias at sunset on a hanok wall', ko: '노을 진 한옥 담장의 동백' } },
+    { key: 'earth', src: 'assets/img/landscape/earth.webp',
+      caption: { en: 'A ginkgo courtyard in late autumn', ko: '늦가을 은행잎 마당' } },
+    { key: 'metal', src: 'assets/img/landscape/metal.webp',
+      caption: { en: 'Snow and white plum under a winter moon', ko: '눈 내린 한옥, 겨울 달과 흰 매화' } },
+    { key: 'water', src: 'assets/img/landscape/water.webp',
+      caption: { en: 'A lotus pond at dawn', ko: '새벽 연못의 정자' } }
   ];
 
   // How much the balancing element lifts or lowers the tempo.
@@ -150,6 +246,8 @@
 
   function mod(n, m) { return ((n % m) + m) % m; }
   function round1(n) { return Math.round(n * 10) / 10; }
+  // A field that is either one string or { en, ko }.
+  function pick(v, lang) { return v && typeof v === 'object' ? v[lang] : v; }
 
   /* ── 1. Rarity ──────────────────────────────────────────────────────── */
 
@@ -340,7 +438,8 @@
 
   /* ── 3. Saju BGM ────────────────────────────────────────────────────── */
 
-  function bgm(chart) {
+  function bgm(chart, lang) {
+    lang = lang === 'ko' ? 'ko' : 'en';
     var stem = chart.pillars.day.stem;
     var branch = mod(chart.pillars.day.branch, 12);
     var mood = STEM_MOOD[stem];
@@ -352,12 +451,49 @@
     var bpm = Math.max(58, Math.min(132, mood.bpm + ELEMENT_TEMPO[dominant]));
     return {
       key: ['cedar', 'vine', 'sun', 'candle', 'mountain', 'field', 'blade', 'jewel', 'ocean', 'rain'][stem],
-      genre: mood,
+      genre: mood[lang],
       bpm: bpm,
+      tempo: bpm + ' BPM',
       dominant: dominant,
-      when: TIME_OF_DAY[branch],
-      vibe: mood.vibe,
-      track: mood.track
+      when: TIME_OF_DAY[branch][lang],
+      vibe: mood.vibe[lang],
+      track: pick(mood.track, lang),
+      moodTrack: mood.moodTrack
+    };
+  }
+
+  /* ── 4. Saju flower ─────────────────────────────────────────────────── */
+
+  /**
+   * flower(chart, lang) -> { name, season, line, when, sameSeason }
+   *
+   * The day stem picks the flower; the month branch says which season the
+   * chart was born into, and the line says whether the flower blooms then or
+   * keeps its own calendar.
+   */
+  function flower(chart, lang) {
+    lang = lang === 'ko' ? 'ko' : 'en';
+    var stem = chart.pillars.day.stem;
+    var f = FLOWER[stem];
+    var born = BRANCH_SEASON[mod(chart.pillars.month.branch, 12)];
+    var same = born === f.season;
+    var when;
+    if (lang === 'ko') {
+      when = same
+        ? '당신이 태어난 ' + josaKo(SEASON[born].ko, '과', '와') + ' 같은 철에 피는 꽃입니다.'
+        : '당신이 태어난 ' + josaKo(SEASON[born].ko, '과', '와') + ' 다른, ' + SEASON[f.season].ko + '에 피는 꽃입니다.';
+    } else {
+      when = same
+        ? 'It blooms in ' + SEASON[f.season].en + ', the very season you were born in.'
+        : 'You were born in ' + SEASON[born].en + '; this one opens in its own ' + SEASON[f.season].en + '.';
+    }
+    return {
+      key: STEM_KO[stem],
+      name: f[lang],
+      season: SEASON[f.season][lang],
+      line: f.line[lang],
+      when: when,
+      sameSeason: same
     };
   }
 
@@ -368,7 +504,8 @@
     var isKo = lang === 'ko';
     var r = rarity(chart);
     var c = luckyColor(chart);
-    var b = bgm(chart);
+    var b = bgm(chart, lang);
+    var fl = flower(chart, lang);
 
     var branch = mod(chart.pillars.day.branch, 12);
     var dmEl = chart.dayMaster.element;
@@ -406,12 +543,26 @@
         why: why
       },
       bgm: {
-        genre: b.genre[lang],
-        vibe: b.vibe[lang],
+        genre: b.genre,
+        vibe: b.vibe,
         bpm: b.bpm,
         track: b.track,
-        when: b.when[lang],
-        tempo: b.bpm + ' BPM'
+        moodTrack: b.moodTrack,
+        when: b.when,
+        tempo: b.tempo
+      },
+      flower: {
+        name: fl.name,
+        stem: fl.key,
+        season: fl.season,
+        line: fl.line,
+        when: fl.when,
+        sameSeason: fl.sameSeason
+      },
+      scene: {
+        key: SCENE[c.element].key,
+        src: SCENE[c.element].src,
+        caption: SCENE[c.element].caption[lang]
       }
     };
   }
@@ -420,6 +571,7 @@
     rarity: rarity,
     luckyColor: luckyColor,
     bgm: bgm,
+    flower: flower,
     hook: hook,
     colorWhy: colorWhy,
     ELEMENT_EN: ELEMENT_EN,
@@ -428,6 +580,8 @@
     COLOR_NAME: COLOR_NAME,
     TIME_OF_DAY: TIME_OF_DAY,
     STEM_MOOD: STEM_MOOD,
+    FLOWER: FLOWER,
+    SCENE: SCENE,
     TIERS: TIER
   };
 });
