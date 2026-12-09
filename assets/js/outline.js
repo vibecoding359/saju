@@ -30,6 +30,7 @@
     ],
     love: [
       { id: 'windows', title: 'When Love Arrives', preview: 'The years your chart puts real weight on relationships, counted from your spouse star, peach blossom and decade cycles.' },
+      { id: 'marriage', title: 'Marriage-Luck Windows', preview: 'Out of those love years, the stretch where the signals pile up and the chart leans toward commitment rather than a first spark.' },
       { id: 'style', title: 'Your Love Style', preview: 'How you actually love — the pace, the language, and the thing you do before you let anyone close.' },
       { id: 'fit', title: 'Attraction vs Fit', preview: 'The people who pull you and the people who hold you are rarely the same chart. Which one to choose, and when.' },
       { id: 'spouse', title: 'The Face of Your Future Spouse', preview: 'The spouse palace read for look, temperament and the work they do — the chapter buyers screenshot most.' },
@@ -60,7 +61,8 @@
       { id: 'move', title: '2027년의 한 수', preview: '2027년에 할 만한 단 한 가지 결정을, 달력이 아니라 사주에서 읽습니다.' },
     ],
     love: [
-      { id: 'windows', title: '강한 연애운이 들어오는 시기', preview: '배우자성과 도화, 대운이 겹치는 해를 세어, 관계에 무게가 실리는 시기를 짚습니다.' },
+      { id: 'windows', title: '연애운이 들어오는 시기', preview: '배우자성과 도화, 대운이 겹치는 해를 세어, 관계에 무게가 실리는 시기를 짚습니다.' },
+      { id: 'marriage', title: '결혼운이 들어오는 시기', preview: '그 연애운 중에서도 신호가 유난히 몰려, 시작보다 "정하는" 쪽으로 힘이 실리는 구간만 다시 골랐습니다.' },
       { id: 'style', title: '나의 연애 스타일', preview: '당신이 실제로 사랑하는 방식 — 속도, 언어, 누군가를 들이기 전에 하는 행동.' },
       { id: 'fit', title: '끌리는 사람 vs 잘 맞는 사람', preview: '끄는 사람과 붙잡아 주는 사람은 대개 다른 사주입니다. 언제 무엇을 고를지.' },
       { id: 'spouse', title: '미래의 배우자 프로필', preview: '배우자 자리에서 읽는 인상과 성정, 하는 일 — 구매자가 가장 많이 캡처하는 장.' },

@@ -647,7 +647,7 @@
 
     // stat row
     var chips = [
-      (isKo ? '큰 연애운 ' : 'windows ') + data.waveCount,
+      (isKo ? '연애운 ' : 'love windows ') + data.waveCount,
       (isKo ? '대운 ' : 'cycles ') + (data.daewoon.forward ? (isKo ? '순행' : 'forward') : (isKo ? '역행' : 'backward')),
       (isKo ? '첫 문 ' : 'first · age ') + (data.firstWave ? data.firstWave.fromAge : '—')
     ];
@@ -761,14 +761,14 @@
     ctx.font = font(17, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
     spaced(ctx, String(hook.rarity.tier).toUpperCase(), cx, by + 102, 5, 'center');
 
-    // Idol match, as one compact pill: the group this chart would debut into
-    // and the member whose verified birthday chart answers it.
+    // Idol match, as one compact pill: the seat this chart would take, then the
+    // member it clicks with. `♡ group member` — the same order the page uses.
     if (hook.idol) {
       var d = hook.idol.debut, m = hook.idol.member;
       var seat = String(d.position).split(' / ')[0];
       var idolLine = isKo
-        ? '사주 아이돌 · ' + d.group + ' ' + seat + ' / ' + m.group + ' ' + m.nameKo
-        : 'IDOL MATCH · ' + d.group + ' ' + seat + ' / ' + m.group + ' ' + m.nameEn;
+        ? '나는 ' + d.group + ' ' + seat + ' / ♡ ' + m.group + ' ' + m.nameKo
+        : 'I\'m ' + d.group + ' ' + seat + ' / ♡ ' + m.group + ' ' + m.nameEn;
       var iSize = 27;
       for (;;) {
         ctx.font = isKo ? kr(iSize, 600) : font(iSize, 600, '-apple-system, "Segoe UI", Arial, sans-serif');

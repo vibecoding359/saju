@@ -957,8 +957,12 @@
     $('#hook-section').style.setProperty('--hook-el', h.color.hex);
 
     // Saju idol match: the group the chart would debut into, and the member
-    // whose verified birthday chart answers it. Computed here, never sent.
-    var idol = (typeof Idol !== 'undefined' && Idol) ? Idol.match(chart, state.lang) : null;
+    // whose verified birthday chart answers it. A female reader is matched with
+    // male idols, a male reader with female idols, and a reader who skipped the
+    // question with everyone. Computed here, never sent.
+    var idol = (typeof Idol !== 'undefined' && Idol)
+      ? Idol.match(chart, state.lang, { gender: state.genderSolo })
+      : null;
     if (idol) {
       h.idol = idol;
       $('#hook-debut-group').textContent = idol.debut.group;
@@ -969,15 +973,18 @@
       }).join('');
       $('#hook-idol-row-debut').style.setProperty('--idol-el', idol.debut.elementHex);
 
+      $('#hook-member-name').textContent = ko() ? idol.member.nameKo : idol.member.nameEn;
+      var latin = $('#hook-member-latin');
+      latin.textContent = ko() ? '(' + idol.member.nameEn + ')' : '';
+      latin.hidden = !ko();
       $('#hook-member-group').textContent = idol.member.group;
-      $('#hook-member-name').textContent = idol.member.name;
       $('#hook-member-why').textContent = idol.member.reason;
       $('#hook-member-tags').innerHTML = idol.member.tags.map(function (x) {
         return '<li>' + esc(x) + '</li>';
       }).join('');
       $('#hook-member-alt').textContent = idol.member.alternates.length
         ? t('hook.idolAlt') + ' · ' + idol.member.alternates.map(function (a) {
-          return a.group + ' ' + a.name;
+          return ko() ? a.name + '(' + a.group + ')' : a.name + ' (' + a.group + ')';
         }).join(' · ')
         : '';
       $('#hook-idol-row-member').style.setProperty('--idol-el', idol.member.elementHex || '#E97A5E');
@@ -1060,6 +1067,16 @@
     $('#love-peach').textContent = data.peach.present ? data.peach.branchHanja : (ko() ? '없음' : 'none');
     $('#love-wave-count').textContent = data.waveCount + (ko() ? '번' : '');
     $('#love-wave-line').textContent = teaser.waveLine;
+
+    // Marriage luck, kept apart from the general love windows so a quiet
+    // romance year never reads as a proposal.
+    $('#love-marriage-line').textContent = teaser.marriageLine;
+    var marriageList = $('#love-marriage-list');
+    marriageList.innerHTML = teaser.marriageWaves.map(function (w) {
+      var years = w.fromYear === w.toYear ? String(w.fromYear) : w.fromYear + '–' + w.toYear;
+      return '<li><b>' + esc(w.label) + '</b><span>' + esc(years) + '</span></li>';
+    }).join('');
+    marriageList.hidden = !teaser.marriageWaves.length;
 
     renderReport($('#love-report-body'), state.reports.love, L.unlocked, { unlockTarget: 'love' });
     $('#love-unlock-bar').hidden = L.unlocked;

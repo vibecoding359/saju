@@ -120,7 +120,44 @@
     };
   }
 
-  /* ── Strong love windows ─────────────────────────────────────────────── */
+  /* ── Love and marriage windows ───────────────────────────────────────── */
+  //
+  // One pass scores every year from 16 to 62. Two readings come out of it:
+  //   waves         — every year with real romance weight (score >= 2), so a
+  //                   chart gets its early-20s and ordinary love seasons too,
+  //   marriageWaves — the years where the signals pile up (score >= 4), the
+  //                   seasons the tradition calls marriage luck.
+  // Keeping them apart stops a quiet romance year from reading as a proposal.
+
+  // Group consecutive years (a one-year gap stays inside the same window).
+  function groupYears(years, birthYear) {
+    var groups = [];
+    years.forEach(function (item) {
+      var last = groups[groups.length - 1];
+      if (last && item.year - last.toYear <= 2) {
+        last.toYear = item.year;
+        last.years.push(item);
+        if (item.score > last.peak.score) last.peak = item;
+      } else {
+        groups.push({ fromYear: item.year, toYear: item.year, years: [item], peak: item });
+      }
+    });
+
+    return groups.map(function (g) {
+      var codes = {};
+      g.years.forEach(function (it) { it.signals.forEach(function (s) { codes[s] = (codes[s] || 0) + 1; }); });
+      var ordered = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; });
+      return {
+        fromYear: g.fromYear, toYear: g.toYear,
+        fromAge: g.fromYear - birthYear, toAge: g.toYear - birthYear,
+        peakYear: g.peak.year, peakAge: g.peak.age, peakScore: g.peak.score,
+        peakPillar: g.peak.pillar.hanja,
+        daewoonHanja: g.peak.cycle ? g.peak.cycle.hanja : null,
+        daewoonGod: g.peak.cycle ? tenGodKey(g.peak.dayStem, g.peak.cycle.stem) : null,
+        signals: ordered
+      };
+    });
+  }
 
   function waves(chart, gender, spouse, peachInfo, daewoon) {
     var birthYear = chart.input.year;
@@ -156,38 +193,16 @@
         if (dHit.combine) { score += 1; signals.push('daewoon-combine'); }
       }
 
-      if (score >= 4) {
-        years.push({ year: y, age: age, score: score, signals: signals, pillar: yp, cycle: cycle });
+      if (score >= 2) {
+        years.push({ year: y, age: age, score: score, signals: signals, pillar: yp, cycle: cycle,
+          dayStem: dayStem });
       }
     }
 
-    // Group consecutive years (allow a one-year gap inside a window).
-    var groups = [];
-    years.forEach(function (item) {
-      var last = groups[groups.length - 1];
-      if (last && item.year - last.toYear <= 2) {
-        last.toYear = item.year;
-        last.years.push(item);
-        if (item.score > last.peak.score) last.peak = item;
-      } else {
-        groups.push({ fromYear: item.year, toYear: item.year, years: [item], peak: item });
-      }
-    });
-
-    return groups.map(function (g) {
-      var codes = {};
-      g.years.forEach(function (it) { it.signals.forEach(function (s) { codes[s] = (codes[s] || 0) + 1; }); });
-      var ordered = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; });
-      return {
-        fromYear: g.fromYear, toYear: g.toYear,
-        fromAge: g.fromYear - birthYear, toAge: g.toYear - birthYear,
-        peakYear: g.peak.year, peakAge: g.peak.age, peakScore: g.peak.score,
-        peakPillar: g.peak.pillar.hanja,
-        daewoonHanja: g.peak.cycle ? g.peak.cycle.hanja : null,
-        daewoonGod: g.peak.cycle ? tenGodKey(dayStem, g.peak.cycle.stem) : null,
-        signals: ordered
-      };
-    });
+    return {
+      waves: groupYears(years, birthYear),
+      marriageWaves: groupYears(years.filter(function (it) { return it.score >= 4; }), birthYear)
+    };
   }
 
   /* ── Ideal partner & cautions ────────────────────────────────────────── */
@@ -240,16 +255,19 @@
     var spouse = spouseStar(chart, gender);
     var peachInfo = peach(chart);
     var daewoon = computeDaewoon(chart, gender);
-    var groups = waves(chart, gender, spouse, peachInfo, daewoon);
+    var found = waves(chart, gender, spouse, peachInfo, daewoon);
 
     return {
       gender: gender,
       spouse: spouse,
       peach: peachInfo,
       daewoon: daewoon,
-      waves: groups,
-      waveCount: groups.length,
-      firstWave: groups[0] || null,
+      waves: found.waves,
+      waveCount: found.waves.length,
+      firstWave: found.waves[0] || null,
+      marriageWaves: found.marriageWaves,
+      marriageCount: found.marriageWaves.length,
+      firstMarriage: found.marriageWaves[0] || null,
       ideal: ideal(chart, spouse, peachInfo),
       cautions: cautions(chart, spouse, peachInfo)
     };

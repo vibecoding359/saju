@@ -6,12 +6,19 @@
  * is fetched, no idol photo or external URL is printed.
  *
  *  1. "If I were an idol?" — the group concept and the position inside it that
- *     fit the chart: the needed element (용신), the dominant element, the
- *     dominant ten-god axis (표현·질서·현실·사유·자기), Day-Master strength, the
- *     birth season and the day branch.
- *  2. "Best saju chemistry" — a real idol member whose verified birthday chart
- *     answers this chart: needed element, heavenly-stem combination, day-branch
- *     harmony (육합·삼합·방합·충), season warmth and the ten-god pairing.
+ *     fit the chart: the needed element, the dominant element, the dominant
+ *     ten-god axis (expression · order · practical · reflection · self), the
+ *     strength of the chart, the birth season and the day branch.
+ *  2. "Which idol matches you best?" — a real idol member whose verified
+ *     birthday chart answers this chart: needed element, heavenly-stem
+ *     combination, day-branch harmony (six-harmony · three-harmony ·
+ *     directional · clash), season warmth and the ten-god pairing.
+ *
+ * The scoring above is the chart machinery and stays internal. Everything the
+ * reader sees — reasons, tags, the group and member lines — is written in
+ * everyday words, because the reader may know nothing about saju and a reader
+ * outside Korea knows none of the Chinese terms. No hanja, no ten-god name and
+ * no element pair ever reaches the screen; the tests enforce that.
  *
  * Accuracy: every idol below is a real person whose birth date is the one
  * published on their Wikipedia article (checked 2026-12-09). Birth times are
@@ -64,14 +71,17 @@
     '편관': 'gwansung', '칠살': 'gwansung', '정관': 'gwansung',
     '편인': 'inseong', '정인': 'inseong'
   };
+  // Plain words only: the reader may know nothing about saju, and a foreign
+  // reader knows none of the Chinese terms, so the visible copy never names a
+  // ten-god group. These labels are how each side feels in everyday language.
   var GROUP_EN = {
-    bigyeop: 'self-asserting', siksang: 'expressive',
-    jaesung: 'practical', gwansung: 'ordering',
-    inseong: 'reflective'
+    bigyeop: 'your own colour', siksang: 'expression',
+    jaesung: 'practical sense', gwansung: 'a sense of order',
+    inseong: 'reflection'
   };
   var GROUP_KO = {
-    bigyeop: '비겁(자기)', siksang: '식상(표현)', jaesung: '재성(현실)',
-    gwansung: '관성(질서)', inseong: '인성(사유)'
+    bigyeop: '자기 색', siksang: '표현하는 힘', jaesung: '현실 감각',
+    gwansung: '질서를 세우는 힘', inseong: '생각의 깊이'
   };
   // Which team axes each ten-god group reaches for, best first.
   var AXIS_OF = {
@@ -194,31 +204,31 @@
   // used because no idol publishes a birth time.
 
   var IDOLS = [
-    { id: 'rm', en: 'RM', ko: '알엠', group: 'bts', date: '1994-09-12', tz: 540 },
-    { id: 'jimin', en: 'Jimin', ko: '지민', group: 'bts', date: '1995-10-13', tz: 540 },
-    { id: 'jungkook', en: 'Jung Kook', ko: '정국', group: 'bts', date: '1997-09-01', tz: 540 },
-    { id: 'jhope', en: 'J-Hope', ko: '제이홉', group: 'bts', date: '1994-02-18', tz: 540 },
-    { id: 'jennie', en: 'Jennie', ko: '제니', group: 'blackpink', date: '1996-01-16', tz: 540 },
-    { id: 'lisa', en: 'Lisa', ko: '리사', group: 'blackpink', date: '1997-03-27', tz: 420 },
-    { id: 'rose', en: 'Rosé', ko: '로제', group: 'blackpink', date: '1997-02-11', tz: 720 },
-    { id: 'minji', en: 'Minji', ko: '민지', group: 'newjeans', date: '2004-05-07', tz: 540 },
-    { id: 'haerin', en: 'Haerin', ko: '해린', group: 'newjeans', date: '2006-05-15', tz: 540 },
-    { id: 'karina', en: 'Karina', ko: '카리나', group: 'aespa', date: '2000-04-11', tz: 540 },
-    { id: 'winter', en: 'Winter', ko: '윈터', group: 'aespa', date: '2001-01-01', tz: 540 },
-    { id: 'giselle', en: 'Giselle', ko: '지젤', group: 'aespa', date: '2000-10-30', tz: 540 },
-    { id: 'bangchan', en: 'Bang Chan', ko: '방찬', group: 'straykids', date: '1997-10-03', tz: 600 },
-    { id: 'felix', en: 'Felix', ko: '필릭스', group: 'straykids', date: '2000-09-15', tz: 600 },
-    { id: 'woozi', en: 'Woozi', ko: '우지', group: 'seventeen', date: '1996-11-22', tz: 540 },
-    { id: 'scoups', en: 'S.Coups', ko: '에스쿱스', group: 'seventeen', date: '1995-08-08', tz: 540 },
-    { id: 'nayeon', en: 'Nayeon', ko: '나연', group: 'twice', date: '1995-09-22', tz: 540 },
-    { id: 'sana', en: 'Sana', ko: '사나', group: 'twice', date: '1996-12-29', tz: 540 },
-    { id: 'wonyoung', en: 'Jang Wonyoung', ko: '장원영', group: 'ive', date: '2004-08-31', tz: 540 },
-    { id: 'yujin', en: 'An Yujin', ko: '안유진', group: 'ive', date: '2003-09-01', tz: 540 },
-    { id: 'sakura', en: 'Sakura', ko: '사쿠라', group: 'lesserafim', date: '1998-03-19', tz: 540 },
-    { id: 'chaewon', en: 'Kim Chaewon', ko: '김채원', group: 'lesserafim', date: '2000-08-01', tz: 540 },
-    { id: 'iu', en: 'IU', ko: '아이유', group: 'solo', date: '1993-05-16', tz: 540, solo: true, groupEn: 'SOLO', groupKo: '솔로' },
-    { id: 'baekhyun', en: 'Baekhyun', ko: '백현', group: 'exo', date: '1992-05-06', tz: 540 },
-    { id: 'taeyong', en: 'Taeyong', ko: '태용', group: 'nct', date: '1995-07-01', tz: 540 }
+    { id: 'rm', en: 'RM', ko: '알엠', group: 'bts', date: '1994-09-12', tz: 540, gender: 'm' },
+    { id: 'jimin', en: 'Jimin', ko: '지민', group: 'bts', date: '1995-10-13', tz: 540, gender: 'm' },
+    { id: 'jungkook', en: 'Jung Kook', ko: '정국', group: 'bts', date: '1997-09-01', tz: 540, gender: 'm' },
+    { id: 'jhope', en: 'J-Hope', ko: '제이홉', group: 'bts', date: '1994-02-18', tz: 540, gender: 'm' },
+    { id: 'jennie', en: 'Jennie', ko: '제니', group: 'blackpink', date: '1996-01-16', tz: 540, gender: 'f' },
+    { id: 'lisa', en: 'Lisa', ko: '리사', group: 'blackpink', date: '1997-03-27', tz: 420, gender: 'f' },
+    { id: 'rose', en: 'Rosé', ko: '로제', group: 'blackpink', date: '1997-02-11', tz: 720, gender: 'f' },
+    { id: 'minji', en: 'Minji', ko: '민지', group: 'newjeans', date: '2004-05-07', tz: 540, gender: 'f' },
+    { id: 'haerin', en: 'Haerin', ko: '해린', group: 'newjeans', date: '2006-05-15', tz: 540, gender: 'f' },
+    { id: 'karina', en: 'Karina', ko: '카리나', group: 'aespa', date: '2000-04-11', tz: 540, gender: 'f' },
+    { id: 'winter', en: 'Winter', ko: '윈터', group: 'aespa', date: '2001-01-01', tz: 540, gender: 'f' },
+    { id: 'giselle', en: 'Giselle', ko: '지젤', group: 'aespa', date: '2000-10-30', tz: 540, gender: 'f' },
+    { id: 'bangchan', en: 'Bang Chan', ko: '방찬', group: 'straykids', date: '1997-10-03', tz: 600, gender: 'm' },
+    { id: 'felix', en: 'Felix', ko: '필릭스', group: 'straykids', date: '2000-09-15', tz: 600, gender: 'm' },
+    { id: 'woozi', en: 'Woozi', ko: '우지', group: 'seventeen', date: '1996-11-22', tz: 540, gender: 'm' },
+    { id: 'scoups', en: 'S.Coups', ko: '에스쿱스', group: 'seventeen', date: '1995-08-08', tz: 540, gender: 'm' },
+    { id: 'nayeon', en: 'Nayeon', ko: '나연', group: 'twice', date: '1995-09-22', tz: 540, gender: 'f' },
+    { id: 'sana', en: 'Sana', ko: '사나', group: 'twice', date: '1996-12-29', tz: 540, gender: 'f' },
+    { id: 'wonyoung', en: 'Jang Wonyoung', ko: '장원영', group: 'ive', date: '2004-08-31', tz: 540, gender: 'f' },
+    { id: 'yujin', en: 'An Yujin', ko: '안유진', group: 'ive', date: '2003-09-01', tz: 540, gender: 'f' },
+    { id: 'sakura', en: 'Sakura', ko: '사쿠라', group: 'lesserafim', date: '1998-03-19', tz: 540, gender: 'f' },
+    { id: 'chaewon', en: 'Kim Chaewon', ko: '김채원', group: 'lesserafim', date: '2000-08-01', tz: 540, gender: 'f' },
+    { id: 'iu', en: 'IU', ko: '아이유', group: 'solo', date: '1993-05-16', tz: 540, gender: 'f', solo: true, groupEn: 'SOLO', groupKo: '솔로' },
+    { id: 'baekhyun', en: 'Baekhyun', ko: '백현', group: 'exo', date: '1992-05-06', tz: 540, gender: 'm' },
+    { id: 'taeyong', en: 'Taeyong', ko: '태용', group: 'nct', date: '1995-07-01', tz: 540, gender: 'm' }
   ];
 
   // Groups that only exist to label an idol, not to debut into.
@@ -265,10 +275,6 @@
     return J && J.josa ? J.josa(word, withFinal, withoutFinal) : JOSA(word, withFinal, withoutFinal);
   }
   function pick(v, lang) { return v && typeof v === 'object' ? v[lang] : v; }
-
-  // "정화(丁火)" — the day stem as a Korean saju reader says it.
-  function stemKo(i) { return STEMS_KO[i] + ELEMENT_KO[STEM_ELEMENT[i]] + '(' + STEMS[i] + ELEMENT_HANJA[STEM_ELEMENT[i]] + ')'; }
-  function branchKo(i) { return BRANCHES_KO[i] + ELEMENT_KO[BRANCH_ELEMENT[i]] + '(' + BRANCHES[i] + ELEMENT_HANJA[BRANCH_ELEMENT[i]] + ')'; }
 
   /* ── Chart facts ───────────────────────────────────────────────────── */
 
@@ -416,23 +422,20 @@
 
   // 甲己 乙庚 丙辛 丁壬 戊癸
   function stemCombo(a, b) { return mod(a - b, 10) === 5; }
-  function comboHanja(a, b) {
-    var lo = Math.min(a, b), hi = Math.max(a, b);
-    return STEMS[lo] + STEMS[hi];
-  }
-  var COMBO_ELEMENT = { 0: 2, 1: 3, 2: 4, 3: 0, 4: 1 }; // 甲己土 乙庚金 丙辛水 丁壬木 戊癸火
 
   /* ── Ten-god synergy between two charts ────────────────────────────── */
 
+  // Every line is written for someone who has never read a saju chart, and
+  // stays gender-neutral because the matched idol can be anyone.
   var SYNERGY = {
-    'siksang|inseong': { w: 13, ko: '넘치는 표현에 그가 뼈대를 잡아 주는 사이', en: 'their steadiness gives your expression a frame' },
-    'gwansung|siksang': { w: 11, ko: '규칙을 지키는 당신 곁에서 그가 숨을 틔워 주는 사이', en: 'their ease lets your rules breathe' },
-    'jaesung|bigyeop': { w: 9, ko: '현실을 챙기는 당신의 판을 그가 넓혀 주는 사이', en: 'they widen the board you keep in order' },
-    'inseong|jaesung': { w: 9, ko: '깊게 생각하는 당신에게 그가 손잡이를 쥐여 주는 사이', en: 'they hand your ideas something to hold' },
-    'bigyeop|siksang': { w: 8, ko: '자기 색이 강한 당신과 그가 만나 서로의 무대를 넓히는 사이', en: 'two strong colours that widen each other’s stage' },
-    'gwansung|bigyeop': { w: 7, ko: '질서를 세우는 당신을 그가 밀어붙이는 힘으로 받쳐 주는 사이', en: 'their push holds up the order you build' },
-    'gwansung|inseong': { w: 7, ko: '해야 할 일을 아는 당신에게 그가 이유를 붙여 주는 사이', en: 'they give your discipline a reason' },
-    'jaesung|siksang': { w: 7, ko: '만드는 당신과 파는 그가 만나면 판이 커지는 사이', en: 'you make it, they move it' }
+    'siksang|inseong': { w: 13, ko: '넘치는 표현에 상대가 뼈대를 잡아 주는 사이', en: 'their steadiness gives your expression a frame' },
+    'gwansung|siksang': { w: 11, ko: '규칙을 지키는 당신 곁에서 상대가 숨을 틔워 주는 사이', en: 'their ease lets your rules breathe' },
+    'jaesung|bigyeop': { w: 9, ko: '현실을 챙기는 당신의 판을 상대가 넓혀 주는 사이', en: 'they widen the board you keep in order' },
+    'inseong|jaesung': { w: 9, ko: '깊게 생각하는 당신에게 상대가 손잡이를 쥐여 주는 사이', en: 'they hand your ideas something to hold' },
+    'bigyeop|siksang': { w: 8, ko: '자기 색이 강한 두 사람이 서로의 무대를 넓혀 주는 사이', en: 'two strong colours that widen each other’s stage' },
+    'gwansung|bigyeop': { w: 7, ko: '질서를 세우는 당신을 상대가 밀어붙이는 힘으로 받쳐 주는 사이', en: 'their push holds up the order you build' },
+    'gwansung|inseong': { w: 7, ko: '해야 할 일을 아는 당신에게 상대가 이유를 붙여 주는 사이', en: 'they give your discipline a reason' },
+    'jaesung|siksang': { w: 7, ko: '만드는 당신과 알리는 상대가 만나면 판이 커지는 사이', en: 'you make it, they move it' }
   };
   function synergyPair(a, b) {
     if (a === b) return { w: 6, ko: '같은 결이라 설명 없이 통하는 사이', en: 'the same grain, no explaining needed', same: true };
@@ -453,72 +456,86 @@
 
   /* ── Part 1: the debut group and position ──────────────────────────── */
 
+  // Tag names read like plain compliments, not chart vocabulary.
   var AXIS_TAG = {
-    siksang: { ko: '#식상축', en: '#Expression' },
-    gwansung: { ko: '#관성축', en: '#Order' },
-    jaesung: { ko: '#재성축', en: '#Practical' },
-    inseong: { ko: '#인성축', en: '#Reflective' },
-    bigyeop: { ko: '#비겁축', en: '#Self' }
+    siksang: { ko: '#무대에서빛나는', en: '#StagePresence' },
+    gwansung: { ko: '#판을세우는', en: '#FrameSetter' },
+    jaesung: { ko: '#만들어내는', en: '#Maker' },
+    inseong: { ko: '#이야기를쌓는', en: '#Storyteller' },
+    bigyeop: { ko: '#자기색뚜렷한', en: '#OwnColour' }
   };
-  var TEMP_KO = { warm: '따뜻한', cool: '서늘한', bloom: '꽃피우는', soften: '부드럽게 푸는' };
 
   function debutFits(u, g) {
     var score = 0, tags = [];
-    if (g.element === u.needed) { score += 22; tags.push({ key: 'needed', w: 22, ko: '#용신그룹', en: '#ElementBalance' }); }
-    if (g.element === u.dominantElement) { score += 10; tags.push({ key: 'dominant', w: 10, ko: '#본기운', en: '#CoreElement' }); }
+    if (g.element === u.needed) { score += 22; tags.push({ key: 'needed', w: 22, ko: '#딱맞는기운', en: '#JustRight' }); }
+    if (g.element === u.dominantElement) { score += 10; tags.push({ key: 'dominant', w: 10, ko: '#타고난결', en: '#CoreVibe' }); }
     var tempMatch = (u.temp.key === 'warm' && g.temp === 'warm') ||
       (u.temp.key === 'cool' && g.temp === 'cool') ||
       ((u.temp.key === 'bloom' || u.temp.key === 'soften') && g.temp === 'warm');
-    if (tempMatch) { score += 10; tags.push({ key: 'temp', w: 10, ko: '#조후그룹', en: '#SeasonFit' }); }
+    if (tempMatch) { score += 10; tags.push({ key: 'temp', w: 10, ko: '#계절이맞는', en: '#SeasonFit' }); }
     var axisRank = AXIS_OF[u.dominant].indexOf(g.axis);
     if (axisRank === 0) { score += 16; tags.push({ key: 'axis', w: 16, ko: AXIS_TAG[u.dominant].ko, en: AXIS_TAG[u.dominant].en }); }
     else if (axisRank > 0) { score += 9; tags.push({ key: 'axis', w: 9, ko: AXIS_TAG[u.dominant].ko, en: AXIS_TAG[u.dominant].en }); }
-    if (BRANCH_ELEMENT[u.dayBranch] === g.element) { score += 5; tags.push({ key: 'daybranch', w: 5, ko: '#일지결', en: '#DayBranch' }); }
-    if (u.strength === 'strong') { score += g.intensity * 2; tags.push({ key: 'strength', w: 3, ko: '#기운넘침', en: '#StrongChart' }); }
-    else if (u.strength === 'delicate') { score += (3 - g.intensity) * 2; tags.push({ key: 'strength', w: 3, ko: '#기운가벼움', en: '#LightChart' }); }
-    else { score += 4; tags.push({ key: 'strength', w: 3, ko: '#균형', en: '#BalancedChart' }); }
+    if (BRANCH_ELEMENT[u.dayBranch] === g.element) { score += 5; tags.push({ key: 'daybranch', w: 5, ko: '#결이같은', en: '#SameGrain' }); }
+    if (u.strength === 'strong') { score += g.intensity * 2; tags.push({ key: 'strength', w: 3, ko: '#기운넘치는', en: '#HighEnergy' }); }
+    else if (u.strength === 'delicate') { score += (3 - g.intensity) * 2; tags.push({ key: 'strength', w: 3, ko: '#여린결', en: '#LightTouch' }); }
+    else { score += 4; tags.push({ key: 'strength', w: 3, ko: '#고른결', en: '#EvenKeel' }); }
     return { score: score, tags: tags };
   }
 
+  // Plain-language debut reason: two sentences, no chart vocabulary. The first
+  // says what kind of energy leads in this chart and how strongly it runs; the
+  // second names the group, its concept and the seat inside it.
   function debutReason(u, g, lang) {
     var isKo = lang === 'ko';
     var el = isKo ? ELEMENT_KO[u.needed] : ELEMENT_EN[u.needed];
     var gEl = isKo ? ELEMENT_KO[g.element] : ELEMENT_EN[g.element];
-
-    var first;
-    if (isKo) {
-      var s1 = {
-        siksang: '표현(식상)이 사주의 중심{S}, 무대 위에서 사람들 쪽으로 뻗어 나갈 때 가장 살아납니다.',
-        gwansung: '질서(관성)이 사주의 중심{S}, 판을 세우고 사람을 이끌 때 가장 단단해집니다.',
-        jaesung: '현실 감각(재성)이 사주의 중심{S}, 무대를 콘텐츠와 숫자로 바꾸는 쪽입니다.',
-        inseong: '생각(인성)이 사주의 중심{S}, 말보다 분위기로 사람을 붙드는 쪽입니다.',
-        bigyeop: '자기 색(비겁)이 사주의 중심{S}, 여럿 속에서도 자기 목소리를 잃지 않습니다.'
-      }[u.dominant];
-      var sKo = u.strength === 'strong' ? '이고 기운은 넘치는 편이라' : (u.strength === 'delicate' ? '이고 기운은 가벼운 편이라' : '이고 기운은 고른 편이라');
-      first = s1.replace('{S}', sKo);
-    } else {
-      var e2 = {
-        siksang: 'Expression is the centre of your chart{S}, so you come alive with an audience in front of you.',
-        gwansung: 'Order is the centre of your chart{S}, so you are steadiest when you set the frame and lead.',
-        jaesung: 'Practical sense is the centre of your chart{S}, so you turn a stage into content and numbers.',
-        inseong: 'Reflection is the centre of your chart{S}, so you hold people with atmosphere before words.',
-        bigyeop: 'Your own colour is the centre of your chart{S}, so you keep your voice in a crowd.'
-      }[u.dominant];
-      var sEn = u.strength === 'strong' ? ', and your Day Master runs strong' : (u.strength === 'delicate' ? ', with a Day Master that stands light' : '');
-      first = e2.replace('{S}', sEn);
-    }
-
+    var groupName = isKo ? g.ko : g.en;
     var concept = pick(g.concept, lang);
     var pos = pick(g.positions[u.dominant], lang);
-    var second;
+
+    var first, second;
     if (isKo) {
-      var fillKo = g.element === u.needed ? gEl + ' 기운까지 채워 주니 ' : '';
-      second = g.ko + '의 ' + josaKo(concept, '이', '가') + ' 그 기운을 받아 주' + (fillKo ? '고, ' + fillKo : '니, ') + '포지션은 ' + pos + '입니다.';
+      var leadKo = {
+        siksang: '표현하는 힘이 사주의 중심이고',
+        gwansung: '질서를 세우는 힘이 사주의 중심이고',
+        jaesung: '현실 감각이 사주의 중심이고',
+        inseong: '생각의 깊이가 사주의 중심이고',
+        bigyeop: '자기 색이 또렷한 것이 사주의 중심이고'
+      }[u.dominant];
+      var moodKo = u.strength === 'strong' ? '기운은 넘치는 편이라'
+        : (u.strength === 'delicate' ? '기운은 가벼운 편이라' : '기운은 고른 편이라');
+      var tailKo = {
+        siksang: '사람들 앞에서 말하고 움직일 때 가장 살아납니다.',
+        gwansung: '판을 짜고 사람을 이끌 때 가장 단단해집니다.',
+        jaesung: '무대를 콘텐츠와 숫자로 바꾸는 쪽에서 힘을 냅니다.',
+        inseong: '말보다 분위기로 사람을 붙드는 쪽에서 빛납니다.',
+        bigyeop: '여럿 속에서도 자기 목소리를 잃지 않습니다.'
+      }[u.dominant];
+      first = leadKo + ' ' + moodKo + ', ' + tailKo;
+      var fillKo = g.element === u.needed ? '필요한 ' + el + ' 기운까지 채워 주는 ' : '';
+      second = fillKo + groupName + '의 ' + josaKo(concept, '이', '가') +
+        ' 당신의 무대이고, 그 안에서 포지션은 ' + pos + '입니다.';
     } else {
-      var fillEn = g.element === u.needed
-        ? ' — and their ' + gEl + '-leaning concept fills the ' + ELEMENT_EN[u.needed] + ' your chart asks for'
-        : '';
-      second = g.en + ' is exactly that lane — ' + concept + fillEn + '. Your position: ' + pos + '.';
+      var leadEn = {
+        siksang: 'Expression is the centre of your chart',
+        gwansung: 'Order is the centre of your chart',
+        jaesung: 'Practical sense is the centre of your chart',
+        inseong: 'Reflection is the centre of your chart',
+        bigyeop: 'Your own colour is the centre of your chart'
+      }[u.dominant];
+      var moodEn = u.strength === 'strong' ? 'with energy to spare'
+        : (u.strength === 'delicate' ? 'on the lighter side' : '');
+      var tailEn = {
+        siksang: 'so you come alive with an audience in front of you.',
+        gwansung: 'so you are steadiest when you set the frame and lead.',
+        jaesung: 'so you shine when a stage turns into content and numbers.',
+        inseong: 'so you hold people with atmosphere before words.',
+        bigyeop: 'so you keep your own voice in a crowd.'
+      }[u.dominant];
+      first = leadEn + ', ' + (moodEn ? moodEn + ', ' : '') + tailEn;
+      var fillEn = g.element === u.needed ? 'The ' + gEl + '-leaning ' : 'The ';
+      second = fillEn + g.en + ' stage — ' + concept + ' — is where you belong, and your position is ' + pos + '.';
     }
     return first + ' ' + second;
   }
@@ -563,121 +580,119 @@
 
     function add(key, w, ko, en) { score += w; factors.push({ key: key, w: w, ko: ko, en: en }); }
 
-    // 1. The element the chart needs.
+    // 1. The element the chart needs. Said in everyday words: a chart that runs
+    // strong needs somewhere to let it out, a light one needs something steady
+    // to lean on, a balanced one simply feels a gap.
     if (f.dm === u.needed) {
       var elKo = ELEMENT_KO[u.needed], elEn = ELEMENT_EN[u.needed];
-      var nameKo = i.ko;
-      var stem = stemKo(f.dayStem);
       if (u.neededReason === 'drain') {
         add('needed', 24,
-          '일간의 기운이 넘쳐 ' + josaKo(elKo, '을', '를') + ' 밖으로 흘려야 하는데, ' + nameKo + '의 일간 ' + josaKo(stem, '이', '가') + ' 바로 그 ' + elKo + '입니다.',
-          'Your Day Master runs strong and needs an outlet in ' + elEn + '; their Day Master is exactly that.');
+          '당신은 기운이 넘치는 편이라 밖으로 시원하게 풀어낼 ' + elKo + ' 기운이 필요한데, ' + i.ko + ' 님은 딱 그 기운을 타고났습니다.',
+          'Your chart runs strong and needs room to let it out in ' + elEn + '; theirs is exactly that.');
       } else if (u.neededReason === 'support') {
         add('needed', 24,
-          '일간이 가볍게 서 있어 ' + josaKo(elKo, '이', '가') + ' 뿌리가 되어 줘야 하는데, ' + nameKo + '의 일간 ' + josaKo(stem, '이', '가') + ' 그 ' + elKo + '입니다.',
-          'Your Day Master stands light and needs a root in ' + elEn + '; theirs is that root.');
+          '당신은 기운이 가벼운 편이라 단단히 잡아 줄 ' + elKo + ' 기운이 필요한데, ' + i.ko + ' 님은 그 기운을 듬뿍 타고났습니다.',
+          'Your chart stands light and needs something steady in ' + elEn + '; theirs is full of it.');
       } else {
         add('needed', 24,
-          '사주에 ' + josaKo(elKo, '이', '가') + ' 모자란데, ' + nameKo + '의 일간 ' + josaKo(stem, '이', '가') + ' 그 ' + elKo + '입니다.',
-          'Your chart is short of ' + elEn + ', and their Day Master is that element.');
+          '당신의 사주에는 ' + elKo + ' 기운이 모자란데, ' + i.ko + ' 님은 그 기운을 타고났습니다.',
+          'Your chart is short of ' + elEn + ', and theirs carries plenty.');
       }
     } else if (f.dominant === u.needed) {
       add('fills', 13,
-        i.ko + '의 사주는 ' + ELEMENT_KO[u.needed] + ' 기운이 가장 두터워, 당신에게 필요한 그 기운을 나눠 줍니다.',
-        'Their chart is heaviest in ' + ELEMENT_EN[u.needed] + ', the element yours asks for.');
+        i.ko + ' 님의 사주에는 ' + ELEMENT_KO[u.needed] + ' 기운이 가장 두터워서, 당신에게 필요한 그 기운을 나눠 줍니다.',
+        'Their chart is fullest of ' + ELEMENT_EN[u.needed] + ' — the element yours keeps asking for.');
     }
 
-    // 2. Heavenly-stem combination.
+    // 2. The two core energies pull toward each other.
     if (stemCombo(u.dayStem, f.dayStem)) {
-      var comboEl = COMBO_ELEMENT[Math.min(u.dayStem, f.dayStem)];
       add('stem', 26,
-        '당신의 일간 ' + josaKo(stemKo(u.dayStem), '과', '와') + ' ' + josaKo(stemKo(f.dayStem), '은', '는') + ' 천간합(' + comboHanja(u.dayStem, f.dayStem) + '合)이라, ' +
-          josaKo(ELEMENT_KO[comboEl], '으로', '로') + ' 묶여 처음부터 리듬이 맞습니다.',
-        'Your day stem ' + STEMS[u.dayStem] + ' and their ' + STEMS[f.dayStem] + ' form a heavenly combination (' +
-          comboHanja(u.dayStem, f.dayStem) + ') — a pair that clicks from the start.');
+        '두 사람의 타고난 중심 기운이 서로를 끌어당기는 짝이라, 처음 만나도 말이 통하고 리듬이 맞습니다.',
+        'Your core energies pull toward each other — the kind of pair that clicks from the first hello.');
     }
 
-    // 3. Day-branch harmony.
+    // 3. The birth day of each chart.
     var br = branchRel(u.dayBranch, f.dayBranch);
     if (br.key === 'liuhe') {
       add('liuhe', 20,
-        '일지 ' + josaKo(branchKo(u.dayBranch), '과', '와') + ' ' + josaKo(branchKo(f.dayBranch), '은', '는') + ' 육합(' + br.hanja + '合)이라, 말하지 않아도 통하는 자리입니다.',
-        'Your day branches ' + BRANCHES[u.dayBranch] + ' and ' + BRANCHES[f.dayBranch] + ' are a six-harmony pair — the kind that understands without a word.');
+        '태어난 날의 자리가 서로를 정확히 채워 주는 짝이라, 말하지 않아도 마음이 통합니다.',
+        'Your birth days are a complementary pair — you get each other without saying much.');
     } else if (br.key === 'sanhe') {
       add('sanhe', 15,
-        '일지 ' + josaKo(branchKo(u.dayBranch), '과', '와') + ' ' + josaKo(branchKo(f.dayBranch), '이', '가') + ' 삼합(' + br.hanja + ')으로 이어져, 같은 물줄기처럼 흐릅니다.',
-        'Your day branches sit in the same three-harmony current (' + br.hanja + '), moving like one stream.');
+        '태어난 날의 자리가 같은 방향으로 흘러서, 함께 있으면 호흡이 저절로 맞습니다.',
+        'Your birth days flow in the same direction, so your rhythm syncs on its own.');
     } else if (br.key === 'fang') {
       add('fang', 11,
-        '일지 ' + josaKo(branchKo(u.dayBranch), '과', '와') + ' ' + josaKo(branchKo(f.dayBranch), '이', '가') + ' 방합(' + br.hanja + ')으로 같은 계절을 이룹니다.',
-        'Your day branches form a directional season together (' + br.hanja + ').');
+        '태어난 날의 자리가 같은 계절에 놓여 있어서, 계절감과 리듬이 닮았습니다.',
+        'Your birth days sit in the same season — the same tempo and mood.');
     } else if (br.key === 'same') {
       add('same', 9,
-        '일지가 같은 ' + ANIMALS_KO[u.dayBranch] + ' 동물이라, 같은 시간대를 사는 사람처럼 편합니다.',
-        'You share the same day animal, ' + ANIMALS_EN[u.dayBranch] + ' — same clock, same instincts.');
+        '태어난 날의 동물이 같은 ' + josaKo(ANIMALS_KO[u.dayBranch], '이라', '라') + '서, 같은 시계를 쓰는 사람처럼 편합니다.',
+        'You share the same birth-day animal, the ' + ANIMALS_EN[u.dayBranch] + ' — same clock, same instincts.');
     } else if (br.key === 'chong') {
       add('chong', 7,
-        '일지 ' + josaKo(branchKo(u.dayBranch), '과', '와') + ' ' + josaKo(branchKo(f.dayBranch), '은', '는') + ' 충(' + br.hanja + '沖)이라 부딪히지만, 그만큼 서로를 밀어 줍니다.',
-        'Your day branches pull against each other (' + br.hanja + ' clash) — friction that keeps you moving.');
+        '태어난 날의 자리가 서로 반대편에 놓여 부딪히기도 하지만, 그만큼 서로를 앞으로 밀어 줍니다.',
+        'Your birth days face opposite ways — a bit of friction that keeps you both moving.');
     }
 
     // 4. Season and temperature.
     if ((u.temp.key === 'warm' && f.season === 1) || (u.temp.key === 'cool' && f.season === 3)) {
       add('season', 12,
-        (u.temp.key === 'warm' ? '겨울에 태어나 온기가 필요한 사주인데, ' : '여름에 태어나 서늘함이 필요한 사주인데, ') +
-          josaKo(i.ko, '은', '는') + ' ' + SEASON_KO[f.season] + ' 사주라 그 온도를 건네줍니다.',
-        (u.temp.key === 'warm' ? 'You were born in winter and need warmth; ' : 'You were born in summer and need cool; ') +
-          'they were born in ' + SEASON_EN[f.season] + ' and bring it.');
+        (u.temp.key === 'warm' ? '당신은 겨울에 태어나 온기가 필요한 사주인데, ' : '당신은 여름에 태어나 서늘함이 필요한 사주인데, ') +
+          i.ko + ' 님은 ' + SEASON_KO[f.season] + '에 태어나 그 온도를 그대로 건넵니다.',
+        (u.temp.key === 'warm' ? 'You were born in winter and need warmth, and ' : 'You were born in summer and need something cool, and ') +
+          'they were born in ' + SEASON_EN[f.season] + ' — they hand you exactly that.');
     } else if (f.dominant === u.temp.element) {
       add('temp', 6,
-        i.ko + '의 사주는 ' + ELEMENT_KO[f.dominant] + ' 기운이 두터워, 당신의 ' + TEMP_KO[u.temp.key] + ' 온도를 맞춰 줍니다.',
+        i.ko + ' 님의 사주에는 ' + ELEMENT_KO[f.dominant] + ' 기운이 두터워서, 당신에게 모자란 온도를 채워 줍니다.',
         'Their chart leans ' + ELEMENT_EN[f.dominant] + ', the temperature yours is missing.');
     }
 
-    // 5. Ten-god pairing.
+    // 5. What each person leans on day to day.
     var syn = synergyPair(u.dominant, f.dominantGod);
     add('tengods', syn.w,
-      '당신은 ' + josaKo(GROUP_KO[u.dominant], '이', '가') + ' 강하고 그쪽은 ' + josaKo(GROUP_KO[f.dominantGod], '이', '가') + ' 강해, ' + syn.ko + '입니다.',
-      'Your chart leans ' + GROUP_EN[u.dominant] + ', theirs ' + GROUP_EN[f.dominantGod] + ' — ' + syn.en + '.');
+      '당신은 ' + josaKo(GROUP_KO[u.dominant], '이', '가') + ' 강하고 상대는 ' + josaKo(GROUP_KO[f.dominantGod], '이', '가') + ' 강해서, ' + syn.ko + '입니다.',
+      'You lean ' + GROUP_EN[u.dominant] + ', they lean ' + GROUP_EN[f.dominantGod] + ' — ' + syn.en + '.');
 
     // 6. Strength complement.
     if ((u.strength === 'strong' && f.strength === 'delicate') || (u.strength === 'delicate' && f.strength === 'strong')) {
       add('balance', 6,
-        '일간이 ' + (u.strength === 'strong' ? '강한' : '가벼운') + ' 당신과 ' + (f.strength === 'strong' ? '강한' : '가벼운') +
-          ' 그가 만나면 서로의 온도를 맞춥니다.',
-        'A ' + u.strength + ' chart meeting a ' + f.strength + ' one levels both out.');
+        '당신의 기운은 ' + (u.strength === 'strong' ? '넘치는' : '가벼운') + ' 편이고 상대는 ' +
+          (f.strength === 'strong' ? '넘치는' : '가벼운') + ' 편이라, 만나면 서로의 온도를 맞춥니다.',
+        'One chart runs high and the other runs light — together you level out.');
     }
 
-    // 7. Element generation between the two Day Masters.
+    // 7. Element generation between the two charts.
     var rel = mod(f.dm - u.dm, 5);
     if (rel === 4) {
       add('supports', 8,
-        '그의 ' + ELEMENT_KO[f.dm] + ' 기운이 당신의 ' + josaKo(ELEMENT_KO[u.dm], '을', '를') + ' 키워 주는 상생입니다.',
-        'Their ' + ELEMENT_EN[f.dm] + ' feeds your ' + ELEMENT_EN[u.dm] + ' — a generating pair.');
+        '상대의 ' + ELEMENT_KO[f.dm] + ' 기운이 당신의 ' + ELEMENT_KO[u.dm] + ' 기운을 키워 줘서, 함께 있으면 기분이 좋아집니다.',
+        'Their ' + ELEMENT_EN[f.dm] + ' feeds your ' + ELEMENT_EN[u.dm] + ' — being together just feels good.');
     } else if (rel === 1) {
       add('output', 6,
-        '당신의 ' + ELEMENT_KO[u.dm] + ' 기운이 그의 ' + josaKo(ELEMENT_KO[f.dm], '을', '를') + ' 밀어 주는 사이입니다.',
-        'Your ' + ELEMENT_EN[u.dm] + ' feeds their ' + ELEMENT_EN[f.dm] + '.');
+        '당신의 ' + ELEMENT_KO[u.dm] + ' 기운이 상대의 ' + ELEMENT_KO[f.dm] + ' 기운을 북돋워 주는 사이입니다.',
+        'Your ' + ELEMENT_EN[u.dm] + ' lifts their ' + ELEMENT_EN[f.dm] + '.');
     }
 
     return { score: score, factors: factors };
   }
 
+  // Plain tag names: what the match feels like, not which chart rule fired.
   var TAG_LABEL = {
-    needed: { ko: '#용신보완', en: '#ElementBalance' },
-    fills: { ko: '#기운채움', en: '#ElementSupply' },
-    stem: { ko: '#천간합', en: '#StemCombo' },
-    liuhe: { ko: '#육합', en: '#SixHarmony' },
-    sanhe: { ko: '#삼합', en: '#ThreeHarmony' },
-    fang: { ko: '#방합', en: '#Directional' },
-    same: { ko: '#동물동지', en: '#SameAnimal' },
+    needed: { ko: '#부족한기운채움', en: '#ElementBoost' },
+    fills: { ko: '#기운나눔', en: '#SharesEnergy' },
+    stem: { ko: '#찰떡호흡', en: '#InstantClick' },
+    liuhe: { ko: '#말없이통함', en: '#Wordless' },
+    sanhe: { ko: '#같은물줄기', en: '#SameCurrent' },
+    fang: { ko: '#같은계절', en: '#SameSeason' },
+    same: { ko: '#같은동물', en: '#SameAnimal' },
     chong: { ko: '#부딪힘케미', en: '#Spark' },
-    season: { ko: '#조후케미', en: '#SeasonChem' },
-    temp: { ko: '#온도보완', en: '#Temperature' },
-    tengods: { ko: '#십성시너지', en: '#TenGods' },
-    balance: { ko: '#강약보완', en: '#StrengthBalance' },
-    supports: { ko: '#상생', en: '#Generating' },
-    output: { ko: '#표현케미', en: '#Expression' }
+    season: { ko: '#온도맞춤', en: '#TemperatureFit' },
+    temp: { ko: '#기운온도', en: '#Warmth' },
+    tengods: { ko: '#에너지밸런스', en: '#EnergyBalance' },
+    balance: { ko: '#힘의균형', en: '#StrengthFit' },
+    supports: { ko: '#서로키움', en: '#GrowTogether' },
+    output: { ko: '#표현케미', en: '#ExpressionVibe' }
   };
 
   function memberOf(i, lang, factors, score) {
@@ -705,14 +720,21 @@
   }
 
   /**
-   * member(chart, lang) -> { id, name, group, day, reason, tags, alternates }
+   * member(chart, lang, opts) -> { id, name, group, day, reason, tags, alternates }
    * The alternates are the next two named idols, kept short for the card.
+   *
+   * opts.gender is the reader's own gender: 'female' matches with male idols,
+   * 'male' with female idols, and 'unspecified' (the default) with everyone.
+   * The filter is only on the member pool — the debut group of Part 1 stays the
+   * same whatever the reader answers.
    */
-  function member(chart, lang) {
+  function member(chart, lang, opts) {
     lang = lang === 'ko' ? 'ko' : 'en';
+    opts = opts || {};
     var u = userFacts(chart);
     var key = chartKey(u);
-    var ranked = IDOLS.map(function (i) {
+    var pool = poolFor(opts.gender);
+    var ranked = pool.map(function (i) {
       var fit = memberFits(u, i);
       return { idol: i, score: fit.score, factors: fit.factors, tie: hash(key + '|' + i.id) };
     });
@@ -724,18 +746,33 @@
     top.alternates = ranked.slice(1, 3).map(function (r) {
       return { name: lang === 'ko' ? r.idol.ko : r.idol.en, group: labelOf(r.idol.group, lang), score: r.score };
     });
+    top.gender = opts.gender || 'unspecified';
     return top;
   }
 
   /* ── Both parts together ───────────────────────────────────────────── */
 
-  function match(chart, lang) {
+  // The pool a reader can be matched with. A female reader is matched with
+  // male idols, a male reader with female idols, and an unspecified reader
+  // (or one who skipped the question) with everyone.
+  function poolFor(gender) {
+    if (gender === 'female') return IDOLS.filter(function (i) { return i.gender === 'm'; });
+    if (gender === 'male') return IDOLS.filter(function (i) { return i.gender === 'f'; });
+    return IDOLS.slice();
+  }
+
+  function match(chart, lang, opts) {
+    // match(chart, { gender: 'female' }) is accepted as well as the
+    // match(chart, 'ko', { gender: 'female' }) the app uses.
+    if (lang && typeof lang === 'object') { opts = lang; lang = opts.lang; }
     lang = lang === 'ko' ? 'ko' : 'en';
+    opts = opts || {};
     if (!chart) return null;
     return {
       lang: lang,
+      gender: opts.gender || 'unspecified',
       debut: debut(chart, lang),
-      member: member(chart, lang),
+      member: member(chart, lang, opts),
       note: lang === 'ko'
         ? '아이돌 사주는 공개된 생년월일로 계산했고, 출생시간은 쓰지 않았습니다. 사주 별명 놀이용이에요.'
         : 'Idol charts use the birthdays they have made public, never a guessed birth time. It is a saju nickname game.'
@@ -747,6 +784,7 @@
     match: match,
     debut: debut,
     member: member,
+    poolFor: poolFor,
     needed: needed,
     userFacts: userFacts,
     idolChart: idolChart,
