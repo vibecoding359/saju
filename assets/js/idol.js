@@ -461,7 +461,6 @@
     bigyeop: { ko: '#비겁축', en: '#Self' }
   };
   var TEMP_KO = { warm: '따뜻한', cool: '서늘한', bloom: '꽃피우는', soften: '부드럽게 푸는' };
-  var TEMP_EN = { warm: 'warm', cool: 'cool', bloom: 'blooming', soften: 'softening' };
 
   function debutFits(u, g) {
     var score = 0, tags = [];

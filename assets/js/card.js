@@ -966,7 +966,7 @@
     });
 
     footer(ctx, W, H, pad,
-      isKo ? '별명 · 꽃 · 럭키 컬러 · 사주 BGM' : 'archetype · flower · lucky colour · saju bgm',
+      isKo ? '별명 · 꽃 · 컬러 · BGM · 아이돌' : 'archetype · flower · colour · bgm · idol',
       siteHost());
     return cv;
   }
