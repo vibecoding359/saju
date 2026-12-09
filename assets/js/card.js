@@ -761,12 +761,42 @@
     ctx.font = font(17, 700, '-apple-system, "Segoe UI", Arial, sans-serif');
     spaced(ctx, String(hook.rarity.tier).toUpperCase(), cx, by + 102, 5, 'center');
 
+    // Idol match, as one compact pill: the group this chart would debut into
+    // and the member whose verified birthday chart answers it.
+    if (hook.idol) {
+      var d = hook.idol.debut, m = hook.idol.member;
+      var seat = String(d.position).split(' / ')[0];
+      var idolLine = isKo
+        ? '사주 아이돌 · ' + d.group + ' ' + seat + ' / ' + m.group + ' ' + m.nameKo
+        : 'IDOL MATCH · ' + d.group + ' ' + seat + ' / ' + m.group + ' ' + m.nameEn;
+      var iSize = 27;
+      for (;;) {
+        ctx.font = isKo ? kr(iSize, 600) : font(iSize, 600, '-apple-system, "Segoe UI", Arial, sans-serif');
+        if (iSize <= 16 || ctx.measureText(idolLine).width <= right - left - 52) break;
+        iSize -= 1;
+      }
+      var iw = ctx.measureText(idolLine).width + 52;
+      var ih = iSize + 27;
+      var iy = by + 108;
+      ctx.fillStyle = hexA(EL_COLORS[d.element], .20);
+      roundRect(ctx, cx - iw / 2, iy, iw, ih, ih / 2);
+      ctx.fill();
+      ctx.strokeStyle = hexA(EL_COLORS[d.element], .45);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = C.redDeep;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(idolLine, cx, iy + ih / 2 + 1);
+      ctx.textBaseline = 'alphabetic';
+    }
+
     // Archetype title — one line if it can be, shrinking before it wraps, so
     // the blocks underneath keep the same height on every card.
-    var y = by + 196;
+    var y = by + 252;
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'center';
-    var tSize = 84;
+    var tSize = 80;
     for (;;) {
       ctx.font = isKo ? kr(tSize, 500) : font(tSize, 500);
       if (tSize <= 56 || ctx.measureText(hook.archetype.title).width <= right - left - 8) break;
@@ -812,7 +842,7 @@
     }
 
     // The animal, in the day master's element palette
-    var discSize = titleLines.length > 1 ? 220 : 280;
+    var discSize = titleLines.length > 1 ? 166 : 226;
     var discCy = y + 26 + discSize / 2;
     if (img) animalDisc(ctx, img, cx, discCy, discSize, EL_COLORS[chart.dayMaster.element]);
     y = discCy + discSize / 2 + 24;

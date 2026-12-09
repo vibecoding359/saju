@@ -955,6 +955,35 @@
     sceneImg.alt = h.scene.caption;
     $('#hook-scene-caption').textContent = h.scene.caption;
     $('#hook-section').style.setProperty('--hook-el', h.color.hex);
+
+    // Saju idol match: the group the chart would debut into, and the member
+    // whose verified birthday chart answers it. Computed here, never sent.
+    var idol = (typeof Idol !== 'undefined' && Idol) ? Idol.match(chart, state.lang) : null;
+    if (idol) {
+      h.idol = idol;
+      $('#hook-debut-group').textContent = idol.debut.group;
+      $('#hook-debut-position').textContent = idol.debut.position;
+      $('#hook-debut-why').textContent = idol.debut.reason;
+      $('#hook-debut-tags').innerHTML = idol.debut.tags.map(function (x) {
+        return '<li>' + esc(x) + '</li>';
+      }).join('');
+      $('#hook-idol-row-debut').style.setProperty('--idol-el', idol.debut.elementHex);
+
+      $('#hook-member-group').textContent = idol.member.group;
+      $('#hook-member-name').textContent = idol.member.name;
+      $('#hook-member-why').textContent = idol.member.reason;
+      $('#hook-member-tags').innerHTML = idol.member.tags.map(function (x) {
+        return '<li>' + esc(x) + '</li>';
+      }).join('');
+      $('#hook-member-alt').textContent = idol.member.alternates.length
+        ? t('hook.idolAlt') + ' · ' + idol.member.alternates.map(function (a) {
+          return a.group + ' ' + a.name;
+        }).join(' · ')
+        : '';
+      $('#hook-idol-row-member').style.setProperty('--idol-el', idol.member.elementHex || '#E97A5E');
+      $('#hook-idol-note').textContent = idol.note;
+    }
+    $('#hook-idol').hidden = !idol;
   }
 
   function renderYearTeaser(teaser, dm) {
