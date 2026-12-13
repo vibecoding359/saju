@@ -22,6 +22,8 @@
 ```
 k-saju-web/
 ├─ index.html                  # 랜딩 + 입력 + 결과 + 리포트 (한 페이지)
+├─ terms.html                  # 이용약관 (영문) — 일회성 결제·환불·엔터테인먼트 고지
+├─ privacy.html                # 개인정보처리방침 (영문) — 생년월일 무저장 원칙·Dodo 결제 고지
 ├─ assets/
 │  ├─ css/app.css              # 모바일 우선 · 한지 크림 · pill/라운드 디자인
 │  ├─ js/config.js             # ★ 런칭 전에 고치는 유일한 파일 (상품 3개)
