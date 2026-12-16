@@ -30,28 +30,28 @@
     productName: 'The 2027 Fire Goat Report',
 
     // Dodo Payments static payment link. Must be https:// — any other scheme
-    // is refused before it reaches the button. The link below is the TEST-MODE
-    // product (test.checkout.dodopayments.com); swap in the live product id
-    // once live payments are enabled (LAUNCH_GUIDE.md §Dodo lists both).
+    // is refused before it reaches the button. The links below are the LIVE
+    // products (checkout.dodopayments.com); the test-mode products live at
+    // test.checkout.dodopayments.com and are not used on the live site.
     // redirect_url brings the buyer back here, and the payment id in that
     // return is what opens the report — no code to type.
     // Leave a link empty to keep that product in review mode.
     checkoutUrl:
-      'https://test.checkout.dodopayments.com/buy/pdt_0NtbCOPzeduZGWRDczGJ8?quantity=1&showDiscounts=false' +
+      'https://checkout.dodopayments.com/buy/pdt_0Ntb8rMnU3SOkxP6qJSHM?quantity=1&showDiscounts=false' +
       '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Product 2: lifetime love ───────────────────────────────────────────
     lifetimeLovePriceLabel: '$1.99',
     lifetimeLoveProductName: 'The Lifetime Love Report',
     lifetimeLoveCheckoutUrl:
-      'https://test.checkout.dodopayments.com/buy/pdt_0NtbCXbMXeArgVeUISDAq?quantity=1&showDiscounts=false' +
+      'https://checkout.dodopayments.com/buy/pdt_0Ntb93Aan2Mira88wycRy?quantity=1&showDiscounts=false' +
       '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Product 3: compatibility ───────────────────────────────────────────
     compatPriceLabel: '$2.99',
     compatProductName: 'The Love & Chemistry Saju Report',
     compatCheckoutUrl:
-      'https://test.checkout.dodopayments.com/buy/pdt_0NtbChdiyvJYX3Hq5b0wB?quantity=1&showDiscounts=false' +
+      'https://checkout.dodopayments.com/buy/pdt_0Ntb9O8D1osVujqFfQpHi?quantity=1&showDiscounts=false' +
       '&redirect_url=https%3A%2F%2Fsaju4pillars.netlify.app%2F',
 
     // ── Copy ───────────────────────────────────────────────────────────────
